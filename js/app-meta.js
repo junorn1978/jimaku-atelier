@@ -11,4 +11,4 @@
  * Bump on release.
  */
 
-export const APP_VERSION = 'v1.41.1';
+export const APP_VERSION = 'v1.42.0';
