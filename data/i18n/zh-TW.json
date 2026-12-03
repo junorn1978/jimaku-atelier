@@ -86,7 +86,7 @@
   "lang.engine.plamo.glossary.desc":  "翻譯成右邊選的語言、而且句子裡出現左邊的詞時，會請模型照指定的寫法翻。適合人名、專有名詞和直播用語。同一個詞翻成不同語言時，請各加一列。模型會盡量照做，但無法保證每次都套用。",
   "lang.engine.plamo.glossary.empty": "尚未指定任何用語",
   "lang.engine.plamo.glossary.source.ph": "原文，例：スパチャ",
-  "lang.engine.plamo.glossary.target.ph": "譯為，例：大空昴",
+  "lang.engine.plamo.glossary.target.ph": "譯為，例：Super Chat",
   "lang.engine.plamo.delete":         "刪除模型",
   "lang.engine.plamo":               "AI 翻譯（PLaMo 3・GPU）",
   "lang.engine.plamo.unsupported":   "AI 翻譯（PLaMo 3・GPU）— 無法使用：需要支援 16 位元浮點的 WebGPU",
@@ -178,7 +178,7 @@
   "lang.engine.link.steps.install":            "安裝套件：",
   "lang.engine.link.steps.apiKey":             "把程式碼中的這一段換成你自己的 API Key（沒換的話翻譯一定失敗）：",
   "lang.engine.link.steps.run":                "把下面的程式碼存成 server.py 後執行：",
-  "lang.engine.link.steps.url":                "在「自訂 URL」欄位填入：",
+  "lang.engine.link.steps.url":                "在「翻譯伺服器」的 URL 欄位填入：",
   "lang.engine.link.steps.permission":     "第一次按「開始」時，瀏覽器會詢問是否允許這個網站存取這部電腦上的其他應用程式，請選「允許」。這是連到自己電腦上的伺服器所需要的權限；不小心按了封鎖的話，可以從網址列左側的網站設定改回來。",
 
   "style.textColor":        "文字色",
@@ -386,7 +386,7 @@
   "obs.mode.window.desc": "另開一個只顯示字幕的視窗，用 OBS 擷取後以色度鍵去除綠色背景。",
   "toolbar.subwin": "字幕視窗",
   "toolbar.tabShare": "分頁音訊分享中",
-  "toolbar.tabShare.title": "正在聆聽「{label}」的聲音。要結束分享，請展開面板後按「分頁音訊」按鈕。",
+  "toolbar.tabShare.title": "正在輸入「{label}」的聲音。要結束分享，請展開面板後把音源切回「麥克風」。",
   "obs.window.open": "開啟字幕視窗",
   "obs.window.close": "關閉字幕視窗",
   "obs.window.hint": "下次開啟時會沿用上次的位置與大小。",
@@ -413,8 +413,8 @@
   "settings.mic.tab.button": "分頁音訊",
   "settings.mic.tab.buttonOn": "分頁音訊：分享中",
   "settings.mic.tab.titleOff": "把瀏覽器分頁或應用程式視窗的聲音（例如連動對象的聲音）做成字幕。點擊後會開啟選擇分享對象的視窗。",
-  "settings.mic.tab.titleOn": "正在聆聽「{label}」的聲音。點擊結束分享（辨識中會一併停止辨識）。",
-  "settings.mic.tab.selectDisabled": "正在聆聽分頁的聲音。要改回麥克風，請按「分頁音訊」按鈕結束分享。",
+  "settings.mic.tab.titleOn": "正在輸入「{label}」的聲音。要結束分享，請把音源切回「麥克風」（辨識中會一併停止辨識）。",
+  "settings.mic.tab.selectDisabled": "正在輸入分頁的聲音。要改回麥克風，請把音源切回「麥克風」。",
   "settings.mic.tab.noAudio": "分享的畫面沒有聲音。請在選擇要分享畫面的視窗中選擇「分頁」並勾選「同時分享分頁音訊」，或選擇「視窗」並勾選「一併分享應用程式音訊」。",
   "settings.mic.test.button": "音量測試",
   "settings.mic.test.again": "再測一次",
@@ -484,7 +484,7 @@
   "tour.source.title":      "先選語音辨識的語言",
   "tour.source.body":       "這裡選你要說的語言。沒有選之前，「開始」是按不下去的。",
   "tour.targets.title":     "翻譯目標最多兩個",
-  "tour.targets.body":      "只開一個也可以。設成「無」的那一行不會出現在字幕上。",
+  "tour.targets.body":      "只開一個也可以。選「不翻譯」的那一行不會出現在字幕上。",
   "tour.engine.title":      "翻譯引擎",
   "tour.engine.body":       "維持預設的 Google 翻譯就能用。",
   "tour.advanced.title":    "進階：連接自己的伺服器",
@@ -500,5 +500,5 @@
   "tour.collapse.title":    "點背景就能收合面板",
   "tour.collapse.body":     "只要是卡片以外的地方都可以。收起來之後輸出面會變大。現在點一下試試看。",
   "tour.lock.title":        "鎖住誤觸",
-  "tour.lock.body":         "直播中不小心點到背景，畫面就會跳動。上鎖之後只有那個手勢會失效，開始和停止照樣能按。"
+  "tour.lock.body":         "直播中不小心點到背景，設定面板就會開合。上鎖之後點背景不會再開合，開始和停止按鈕照樣能用。"
 }
