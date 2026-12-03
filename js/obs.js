@@ -257,7 +257,7 @@ function decoPayload() {
   const deco = decoFromSettings(settings);
   const out = {};
   for (const side of DECO_SIDES) {
-    const { on, src, angle, size, x, y } = deco[side];
+    const { on, src, angle, size, x, y, fx } = deco[side];
     const id = on ? decoImageId(src) : '';
     if (id && storedDecoIds[side] !== id) {
       storedDecoIds[side] = id;
@@ -270,7 +270,7 @@ function decoPayload() {
         },
       });
     }
-    out[side] = { on: !!id, id, angle, size, x, y };
+    out[side] = { on: !!id, id, angle, size, x, y, fx };
   }
   return out;
 }
@@ -295,6 +295,8 @@ function publish() {
           type:       'rtl_subtitle_update',
           ch:         CHANNEL,
           source:     latestSourcePending ? decorateSource(latestSource) : latestSource,
+          /* Recognising or sent (js/subtitle-deco.js's effects); '' with no line. */
+          sourceState: latestSource ? (latestSourcePending ? 'pending' : 'sent') : '',
           target1:    latestTarget1,
           target2:    latestTarget2,
           alignment:  settings.subAlign,

@@ -27,6 +27,16 @@
  * proportion to the text when the size slider moves. Angles are degrees,
  * applied as given: each corner has its own, so nothing is mirrored.
  *
+ * Effects follow the line's data-source-state ('pending' while recognised,
+ * 'sent' once it has gone to translation — js/speech.js, and the subtitle
+ * window and overlay are told the same). With the 'fling' effect a picture is
+ * flung outward when the line is sent, like something hanging on a car that
+ * brakes, and jumps back up from below when the next sentence starts. With
+ * 'none', or where no state ever arrives (an app older than the effects), it
+ * just stays. The animations run on the picture's transform with its angle
+ * written into every frame, so they need nothing newer than the transform
+ * property itself (OBS's browser can be an older Chromium).
+ *
  * Nothing touches the DOM at import.
  */
 
@@ -55,6 +65,7 @@ export const decoKeys = (side) => {
     x:     `subDeco${cap}X`,
     y:     `subDeco${cap}Y`,
     size:  `subDeco${cap}Size`,
+    fx:    `subDeco${cap}Fx`,
   };
 };
 
@@ -75,6 +86,7 @@ export function decoFromSettings(s) {
       x:     Number(s[k.x]) || 0,
       y:     Number(s[k.y]) || 0,
       size:  Number(s[k.size]) || 100,
+      fx:    s[k.fx] === 'none' ? 'none' : 'fling',
     };
   }
   return out;
@@ -119,6 +131,37 @@ const ANCHOR_Y = 0.55;
    text instead. */
 const TOP_MIN = 4;
 
+/* The effects' lengths, in ms. */
+const FLING_MS = 1000;
+const LAND_MS  = 700;
+
+/* A transform for one frame of an effect: a move in font sizes (screen axes,
+   y down), the picture's own angle plus a spin, and a squash. The same
+   functions in the same order in every frame, so they interpolate. */
+const frame = (angle, f, x, y, spin = 0, sx = 1, sy = 1) =>
+  `translate(${(x * f).toFixed(1)}px, ${(y * f).toFixed(1)}px) rotate(${angle + spin}deg) scale(${sx}, ${sy})`;
+
+/* Sent: a jolt back against the hold, then off outward on an arc, tumbling,
+   and gone. dir is -1 for the left corner, 1 for the right. */
+const flingFrames = (angle, f, dir) => [
+  { offset: 0,    transform: frame(angle, f, 0,           0,     0),          opacity: 1, easing: 'ease-out' },
+  { offset: 0.14, transform: frame(angle, f, -dir * 0.12, 0.05,  -dir * 12),  opacity: 1, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+  { offset: 0.35, transform: frame(angle, f, dir * 1.1,   -0.5,  dir * 90),   opacity: 1 },
+  { offset: 0.6,  transform: frame(angle, f, dir * 2.6,   -0.6,  dir * 210),  opacity: 1, easing: 'ease-in' },
+  { offset: 1,    transform: frame(angle, f, dir * 4.4,   0.9,   dir * 380),  opacity: 0 },
+];
+
+/* Next sentence: up from straight below, past its place, and a squash as it
+   lands. */
+const landFrames = (angle, f) => [
+  { offset: 0,    transform: frame(angle, f, 0, 1.6,   0, 0.85, 1.15), opacity: 0, easing: 'cubic-bezier(0.2, 0.8, 0.4, 1)' },
+  { offset: 0.15, transform: frame(angle, f, 0, 0.9,   0, 0.88, 1.12), opacity: 1, easing: 'cubic-bezier(0.2, 0.8, 0.4, 1)' },
+  { offset: 0.5,  transform: frame(angle, f, 0, -0.35, 0, 0.94, 1.06), opacity: 1, easing: 'ease-in' },
+  { offset: 0.72, transform: frame(angle, f, 0, 0,     0, 1.12, 0.88), opacity: 1, easing: 'ease-out' },
+  { offset: 0.86, transform: frame(angle, f, 0, -0.07, 0, 0.97, 1.03), opacity: 1, easing: 'ease-in' },
+  { offset: 1,    transform: frame(angle, f, 0, 0,     0, 1, 1),       opacity: 1 },
+];
+
 /**
  * Hang the pictures in `host`, following `textEl`'s text.
  * @param {{ textEl: HTMLElement, host: HTMLElement, placeholder?: boolean }} params
@@ -144,8 +187,18 @@ export function mountSubtitleDeco({ textEl, host, placeholder = false }) {
     img.addEventListener('load', () => refresh());
     img.addEventListener('error', () => { img.hidden = true; });
     host.prepend(img);
-    sides[side] = { img, on: false, src: '', angle: 0, size: 100, x: 0, y: 0 };
+    sides[side] = {
+      img, on: false, src: '', angle: 0, size: 100, x: 0, y: 0, fx: 'fling',
+      /* Flung off and not back yet; the running effect, if any. */
+      away: true, anim: null,
+    };
   }
+
+  /* The line's state, and whether one has ever been seen: an app older than
+     the effects never sends one, and its pictures must then just stay. */
+  let state = textEl.dataset.sourceState || '';
+  let hasState = !!state;
+  if (state === 'pending') for (const side of DECO_SIDES) sides[side].away = false;
 
   /* The placeholder is ::before content, which a Range cannot measure. A copy
      of the line holding the placeholder as real text, laid over the line and
@@ -205,6 +258,62 @@ export function mountSubtitleDeco({ textEl, host, placeholder = false }) {
 
   let scheduled = false;
 
+  const stopEffect = (s) => {
+    if (!s.anim) return;
+    const a = s.anim;
+    s.anim = null;
+    a.cancel();
+  };
+
+  const play = (side, frames, ms, done) => {
+    const s = sides[side];
+    stopEffect(s);
+    const a = s.img.animate(frames, { duration: ms, fill: 'forwards' });
+    s.anim = a;
+    a.onfinish = () => {
+      if (s.anim !== a) return;
+      done?.();
+      stopEffect(s);
+      refresh();
+    };
+  };
+
+  const fontSizeOf = () => parseFloat(win.getComputedStyle(textEl).fontSize) || 20;
+
+  /* The line changed between recognising and sent (or was cleared). */
+  const onState = (next) => {
+    if (next === state) return;
+    state = next;
+    if (next) hasState = true;
+    for (const side of DECO_SIDES) {
+      const s = sides[side];
+      if (s.fx !== 'fling') continue;
+      if (next === 'pending') {
+        if (!s.away) continue;
+        s.away = false;
+        /* Only a picture that will show jumps in; one that cannot (no
+           picture, or no text to hang on) just comes back. */
+        if (s.on && s.src && s.img.complete && s.img.naturalWidth) {
+          play(side, landFrames(s.angle, fontSizeOf()), LAND_MS);
+        }
+      } else if (next === 'sent') {
+        if (s.away) continue;
+        s.away = true;
+        if (!s.img.hidden) {
+          /* Hidden before the effect lets go of it, or it would show at
+             rest for a frame. */
+          play(side, flingFrames(s.angle, fontSizeOf(), side === 'left' ? -1 : 1), FLING_MS,
+            () => { s.img.hidden = true; });
+        }
+      } else {
+        /* Cleared: gone without a show; the next sentence jumps it in. */
+        s.away = true;
+        stopEffect(s);
+      }
+    }
+    refresh();
+  };
+
   const place = () => {
     scheduled = false;
     const wanted = DECO_SIDES.filter(side => sides[side].on && sides[side].src);
@@ -216,7 +325,16 @@ export function mountSubtitleDeco({ textEl, host, placeholder = false }) {
     for (const side of DECO_SIDES) {
       const s = sides[side];
       const img = s.img;
+      /* Flung off and landed out of sight: hidden until the next sentence.
+         Only over real text — the placeholder preview keeps it in view to be
+         set up. */
+      const out = s.fx === 'fling' && hasState && s.away && !s.anim && el === textEl;
       if (!rects.length || !s.on || !s.src || !img.complete || !img.naturalWidth) {
+        stopEffect(s);
+        img.hidden = true;
+        continue;
+      }
+      if (out) {
         img.hidden = true;
         continue;
       }
@@ -254,6 +372,8 @@ export function mountSubtitleDeco({ textEl, host, placeholder = false }) {
 
   new MutationObserver(refresh)
     .observe(textEl, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(() => onState(textEl.dataset.sourceState || ''))
+    .observe(textEl, { attributes: true, attributeFilter: ['data-source-state'] });
   textEl.addEventListener('scroll', refresh, { passive: true });
   /* The overlay's lines rise into place as they appear (a transform
      animation): measure again where they stop. */
@@ -286,6 +406,13 @@ export function mountSubtitleDeco({ textEl, host, placeholder = false }) {
         s.x     = Number(c.x) || 0;
         s.y     = Number(c.y) || 0;
         s.size  = Number(c.size) || 100;
+        const fx = c.fx === 'none' ? 'none' : 'fling';
+        if (fx !== s.fx) {
+          s.fx = fx;
+          stopEffect(s);
+          /* Switched to fling mid-sentence: in place unless already sent. */
+          s.away = state !== 'pending';
+        }
         /* Only on a real change: assigning the same data URL again restarts
            the load and blinks the picture. */
         if (s.src && s.img.getAttribute('src') !== s.src) s.img.src = s.src;

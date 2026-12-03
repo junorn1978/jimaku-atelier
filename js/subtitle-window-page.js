@@ -39,7 +39,7 @@ const reevals = [lines.target1, lines.target2].map(el => setupCinemaScroll(el, i
    placeholder: an empty line here goes on stream, so nothing is hung on it. */
 const deco = mountSubtitleDeco({ textEl: lines.source, host: display });
 
-function applyState({ lang, vars, attrs, lines: text }) {
+function applyState({ lang, vars, attrs, lines: text, sourceState }) {
   if (lang && root.lang !== lang) root.lang = lang;
 
   for (const [name, value] of Object.entries(vars || {})) {
@@ -60,6 +60,13 @@ function applyState({ lang, vars, attrs, lines: text }) {
   }
   keepTailVisible(lines.source);
 
+  /* Recognising or sent, for the corner pictures' effects. */
+  const state = typeof sourceState === 'string' ? sourceState : '';
+  if ((lines.source.dataset.sourceState ?? '') !== state) {
+    if (state) lines.source.dataset.sourceState = state;
+    else delete lines.source.dataset.sourceState;
+  }
+
   /* A mode switch changes heights without touching text, so the scroll
      observer does not see it. Same 50ms settle as js/output.js. */
   if (display.dataset.subOverflow !== overflowBefore) {
@@ -69,6 +76,7 @@ function applyState({ lang, vars, attrs, lines: text }) {
 
 function clearLines() {
   for (const el of Object.values(lines)) el.textContent = '';
+  delete lines.source.dataset.sourceState;
 }
 
 channel.onmessage = ({ data }) => {

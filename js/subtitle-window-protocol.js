@@ -7,7 +7,8 @@
  * Messages on the channel, all plain objects with a `type`:
  *
  *   app → window
- *     state  { lang, vars, attrs, lines }  everything the subtitle window draws
+ *     state  { lang, vars, attrs, lines,   everything the subtitle window draws
+ *              sourceState }               ('pending' | 'sent' | '')
  *     deco   { deco }                       the corner pictures' settings
  *                                           (js/subtitle-deco.js), apart from
  *                                           state since they carry pictures

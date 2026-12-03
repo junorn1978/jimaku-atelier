@@ -1,9 +1,11 @@
 /**
  * @file ui-deco.js
- * @description The Languages tab's controls for the corner pictures
- * (js/subtitle-deco.js): a row in the source-line group with one button per
- * corner, each opening a menu with that corner's switch, picture, angle,
- * size and X / Y offset.
+ * @description The Languages tab's controls for the source line's two sides:
+ * a row in the source-line group with one button per side, each opening a
+ * menu with that side's symbol (js/source-decoration.js — shown while the line
+ * is recognised, gone once it is sent) and its corner picture
+ * (js/subtitle-deco.js — switch, picture, angle, size, X / Y offset and
+ * effect). The two can be used together.
  *
  * The switch and sliders are plain data-bind controls (js/ui-bind.js); this
  * module adds what binding cannot do — reading a picture file into a setting,
@@ -29,6 +31,10 @@ import {
 
 const MAX_SIDE = 320;
 
+/* The symbol each side puts around the recognised line (js/source-decoration.js). */
+const SYMBOL_KEY = { left: 'subSourcePrefix', right: 'subSourceSuffix' };
+const SYMBOL_I18N = { left: 'style.sourcePrefix', right: 'style.sourceSuffix' };
+
 function sideHtml(side) {
   const k = decoKeys(side);
   return `
@@ -37,11 +43,22 @@ function sideHtml(side) {
             data-i18n-title="style.deco.${side}.title">
       <span class="deco-btn-thumb" aria-hidden="true"><img alt="" hidden></span>
       <span data-i18n="style.deco.${side}"></span>
+      <span class="deco-btn-symbol" aria-hidden="true"></span>
     </button>
     <div class="deco-menu" id="deco-menu-${side}" popover style="position-anchor: --deco-${side}"
          data-i18n-aria-label="style.deco.${side}.title">
       <div class="deco-menu-head">
         <span class="deco-menu-title" data-i18n="style.deco.${side}.title"></span>
+      </div>
+      <label class="deco-symbol">
+        <span class="deco-label" data-i18n="style.deco.symbol"></span>
+        <input type="text" class="text-input" data-bind="${SYMBOL_KEY[side]}"
+               data-i18n-placeholder="${SYMBOL_I18N[side]}.ph" data-i18n-title="${SYMBOL_I18N[side]}"
+               autocomplete="off" spellcheck="false" autocorrect="off" maxlength="8">
+        <span class="deco-hint" data-i18n="style.deco.symbol.hint"></span>
+      </label>
+      <div class="deco-menu-head deco-picture-head">
+        <span class="deco-label" data-i18n="style.deco.picture"></span>
         <label class="toggle toggle-compact" data-i18n-title="style.deco.show">
           <input type="checkbox" data-bind="${k.on}">
           <span class="toggle-track"><span class="toggle-thumb"></span></span>
@@ -74,6 +91,11 @@ function sideHtml(side) {
             <input type="range" min="${DECO_OFFSET_MIN}" max="${DECO_OFFSET_MAX}" step="${DECO_OFFSET_STEP}" data-bind="${k.y}">
             <output class="slider-value"></output>
           </span>
+          <span class="deco-label" data-i18n="style.deco.fx" data-i18n-title="style.deco.fx.title"></span>
+          <div class="seg-switch deco-fx" role="group" data-i18n-title="style.deco.fx.title">
+            <label><input type="radio" name="${k.fx}" value="fling" data-bind="${k.fx}"><span data-i18n="style.deco.fx.fling"></span></label>
+            <label><input type="radio" name="${k.fx}" value="none" data-bind="${k.fx}"><span data-i18n="style.deco.fx.none"></span></label>
+          </div>
           <div class="deco-actions">
             <button type="button" class="btn" data-deco-pick data-i18n="style.deco.pick"></button>
             <button type="button" class="btn" data-deco-remove data-i18n="style.deco.remove"></button>
@@ -141,6 +163,8 @@ export function wireDeco(container) {
     const preview   = menu.querySelector('.deco-preview img');
     const empty     = menu.querySelector('.deco-preview-empty');
     const thumb     = btn.querySelector('.deco-btn-thumb img');
+    const symbol    = btn.querySelector('.deco-btn-symbol');
+    const symKey    = SYMBOL_KEY[side];
     const removeBtn = menu.querySelector('[data-deco-remove]');
     const resetBtn  = menu.querySelector('[data-deco-reset]');
     /* What "reset" puts back: how the picture sits, not which picture or
@@ -163,12 +187,15 @@ export function wireDeco(container) {
       toggle.disabled = !src;
       removeBtn.disabled = !src;
       resetBtn.disabled = placeKeys.every(key => settings[key] === getDefault(key));
-      btn.classList.toggle('is-on', !!src && !!settings[k.on]);
+      const sym = String(settings[symKey] || '').trim();
+      symbol.textContent = sym;
+      symbol.hidden = !sym;
+      btn.classList.toggle('is-on', (!!src && !!settings[k.on]) || !!sym);
       const angle = `${Number(settings[k.angle]) || 0}deg`;
       menu.style.setProperty('--deco-angle', angle);
       btn.style.setProperty('--deco-angle', angle);
     };
-    for (const key of [k.img, k.on, ...placeKeys]) subscribe(key, render);
+    for (const key of [k.img, k.on, symKey, ...placeKeys]) subscribe(key, render);
     render();
 
     menu.querySelectorAll('[data-deco-pick]').forEach(b => b.addEventListener('click', () => file.click()));

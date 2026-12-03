@@ -220,7 +220,7 @@
         const id = s?.on ? String(s.id || '') : '';
         const have = !!id && decoCache[side].id === id;
         if (id && !have) fetchDeco(side, id);
-        config[side] = { on: have, src: have ? decoCache[side].src : '', angle: s?.angle, size: s?.size, x: s?.x, y: s?.y };
+        config[side] = { on: have, src: have ? decoCache[side].src : '', angle: s?.angle, size: s?.size, x: s?.x, y: s?.y, fx: s?.fx };
       }
       deco.set(config);
     }
@@ -423,6 +423,13 @@
           }
 
           updateText(sourceEl, data.source);
+          /* Recognising or sent, for the corner pictures' effects. An app
+             older than them sends none: the pictures then just stay. */
+          const sourceState = typeof data.sourceState === 'string' ? data.sourceState : '';
+          if ((sourceEl.dataset.sourceState ?? '') !== sourceState) {
+            if (sourceState) sourceEl.dataset.sourceState = sourceState;
+            else delete sourceEl.dataset.sourceState;
+          }
           updateText(t1El,     data.target1);
           updateText(t2El,     data.target2);
 

@@ -639,19 +639,10 @@ export function mountLanguagesTab(container, appearance) {
               <label><input type="radio" name="subSourceSingleLine" value="true" data-bind="subSourceSingleLine"><span data-i18n="style.sourceLines.one">1行</span></label>
             </div>
 
-            <span class="lang-extras-label" data-i18n="style.sourceWrap">囲み記号</span>
-            <div class="symbol-inputs">
-              <input type="text" class="text-input" data-bind="subSourcePrefix"
-                     data-i18n-placeholder="style.sourcePrefix.ph" data-i18n-title="style.sourcePrefix" title="左記号"
-                     autocomplete="off" spellcheck="false" autocorrect="off" maxlength="8">
-              <input type="text" class="text-input" data-bind="subSourceSuffix"
-                     data-i18n-placeholder="style.sourceSuffix.ph" data-i18n-title="style.sourceSuffix" title="右記号"
-                     autocomplete="off" spellcheck="false" autocorrect="off" maxlength="8">
-            </div>
-
-            <!-- Pictures on the first and last characters' top corners
-                 (js/subtitle-deco.js, js/ui-deco.js): a button per corner, each
-                 opening that corner's own picture, switch, angle and size. -->
+            <!-- The line's two sides (js/ui-deco.js): a button per side, each
+                 opening that side's symbol and its corner picture
+                 (js/subtitle-deco.js) with the picture's switch, angle, size
+                 and effect. -->
             ${decoControlsHtml()}
             </div>
 

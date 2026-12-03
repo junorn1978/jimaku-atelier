@@ -151,6 +151,8 @@ function snapshot() {
       target1: lineEls.target1?.textContent ?? '',
       target2: lineEls.target2?.textContent ?? '',
     },
+    /* Recognising or sent (js/subtitle-deco.js's effects); '' with no line. */
+    sourceState: lineEls.source?.dataset.sourceState ?? '',
   };
 }
 
@@ -208,6 +210,9 @@ export function initSubtitleWindow() {
     attributes: true, attributeFilter: MIRRORED_ATTRS,
     childList: true, characterData: true, subtree: true,
   });
+  if (lineEls.source) {
+    observer.observe(lineEls.source, { attributes: true, attributeFilter: ['data-source-state'] });
+  }
 
   /* A window left open across this page's reload answers this, and the hello
      handler sends it the current state. */

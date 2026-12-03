@@ -44,8 +44,8 @@ const PER_CHANNEL = new Set([
   'subSourceBubbleW', 'subTarget1BubbleW', 'subTarget2BubbleW',
   'subSourceColor', 'subSourceStroke', 'subSourceStrokeW', 'subSourceSize',
   'subSourcePrefix', 'subSourceSuffix',
-  'subDecoLeftOn', 'subDecoLeftImg', 'subDecoLeftAngle', 'subDecoLeftSize', 'subDecoLeftX', 'subDecoLeftY',
-  'subDecoRightOn', 'subDecoRightImg', 'subDecoRightAngle', 'subDecoRightSize', 'subDecoRightX', 'subDecoRightY',
+  'subDecoLeftOn', 'subDecoLeftImg', 'subDecoLeftAngle', 'subDecoLeftSize', 'subDecoLeftX', 'subDecoLeftY', 'subDecoLeftFx',
+  'subDecoRightOn', 'subDecoRightImg', 'subDecoRightAngle', 'subDecoRightSize', 'subDecoRightX', 'subDecoRightY', 'subDecoRightFx',
   'subTarget1Color', 'subTarget1Stroke', 'subTarget1StrokeW', 'subTarget1Size',
   'subTarget2Color', 'subTarget2Stroke', 'subTarget2StrokeW', 'subTarget2Size',
   'panelCollapsed', 'panelLocked', 'panelHeight', 'activeTab', 'filterView',
@@ -265,7 +265,9 @@ const _defaults = Object.freeze({
      and stored as a data URL (js/ui-deco.js); '' is none, and a corner
      without one stays off whatever its switch says. Size is a percentage of
      the source font size, angle degrees clockwise, the X / Y offset % of the
-     font size from where the picture hangs by default (right and up positive). Not part of the colour
+     font size from where the picture hangs by default (right and up positive).
+     Fx is the effect: 'fling' (flung off when the line is sent, jumping back
+     in with the next sentence) or 'none' (always shown). Not part of the colour
      presets (js/subtitle-presets.js): a picture is not a colour. */
   subDecoLeftOn:      false,
   subDecoLeftImg:     '',
@@ -273,12 +275,14 @@ const _defaults = Object.freeze({
   subDecoLeftSize:    180,
   subDecoLeftX:       0,
   subDecoLeftY:       0,
+  subDecoLeftFx:      'fling',
   subDecoRightOn:     false,
   subDecoRightImg:    '',
   subDecoRightAngle:  15,
   subDecoRightSize:   180,
   subDecoRightX:      0,
   subDecoRightY:      0,
+  subDecoRightFx:     'fling',
 
   subTarget1Color:    '#FFFFFF',
   subTarget1Stroke:   '#000000',

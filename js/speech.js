@@ -124,6 +124,9 @@ function updateSource(text, pending = false) {
     `[speech] render @${performance.now().toFixed(0)}ms pending=${pending} text="${text}"`
   );
   el.textContent = pending ? decorateSource(text) : text;
+  /* Recognising or sent, for the corner pictures' effects (js/subtitle-deco.js);
+     the subtitle window and the OBS overlay are told the same. */
+  el.dataset.sourceState = pending ? 'pending' : 'sent';
   _lastSource = text;
   _lastSourcePending = pending;
   keepTailVisible(el);
@@ -154,7 +157,7 @@ function redecorateSource() {
 
 function clearSource() {
   const el = getSourceEl();
-  if (el) { el.textContent = ''; el.scrollTop = 0; }
+  if (el) { el.textContent = ''; el.scrollTop = 0; delete el.dataset.sourceState; }
   _lastSource = '';
   _lastSourcePending = false;
   publishSource('');

@@ -262,10 +262,6 @@
     .seg-switch { width: 100%; }
     .seg-switch label { flex: 1; }
     .seg-switch label > span { width: 100%; text-align: center; }
-    /* flex-basis, not `width: auto` — auto restores the browser's default input
-       width (~20 characters), and two of those blow the block out, squeeze the
-       matrix to its minimum and clip its last column behind its own overflow. */
-    .symbol-inputs .text-input { flex: 1 1 3em; min-width: 0; }
   }
 
   /* The source line is hidden, so these settings currently do nothing. Dimmed
@@ -1132,22 +1128,9 @@
     }
   }
 
-  /* Two small boxes for the characters wrapped around the recognised line.
-     Not scoped to a tab — the control moved to the Languages tab. */
-  .symbol-inputs {
-    display: flex;
-    gap: var(--space-2);
-
-    .text-input {
-      width: 3em;
-      text-align: center;
-      padding-inline: var(--space-2);
-    }
-  }
-
-  /* Corner pictures (js/ui-deco.js): two buttons sharing the source group's
-     control column, each showing its corner's picture at its angle, and lit
-     while that corner is on or its menu is open. */
+  /* The line's two sides (js/ui-deco.js): two buttons sharing the source
+     group's control column, each showing its side's picture at its angle and
+     its symbol, and lit while either is on or its menu is open. */
   .deco-buttons {
     display: flex;
     gap: var(--space-2);
@@ -1174,6 +1157,12 @@
     }
     /* A picture chosen but switched off. */
     &:not(.is-on) .deco-btn-thumb img { opacity: 0.45; }
+
+    .deco-btn-symbol {
+      margin-inline-start: var(--space-1);
+      font-weight: 600;
+      &[hidden] { display: none; }
+    }
 
     &.is-on,
     &:has(+ .deco-menu:popover-open) {
@@ -1229,6 +1218,34 @@
     gap: var(--space-3);
   }
 
+  /* The side's symbol: a short box, with a word on when it shows. */
+  .deco-symbol {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-dim);
+
+    .text-input {
+      width: 4em;
+      text-align: center;
+      padding-inline: var(--space-2);
+    }
+  }
+
+  .deco-hint {
+    font-size: var(--text-xs);
+    color: var(--color-text-dim);
+  }
+
+  /* The picture's own part of the menu, set off from the symbol above. */
+  .deco-picture-head {
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--text-sm);
+    color: var(--color-text-dim);
+  }
+
   .deco-menu-title {
     font-size: var(--text-xs);
     font-weight: 600;
@@ -1276,6 +1293,10 @@
     align-items: center;
     font-size: var(--text-sm);
     color: var(--color-text-dim);
+
+    .deco-fx { width: calc(110px + var(--space-2) + 36px); }
+    .deco-fx label { flex: 1; }
+    .deco-fx label > span { width: 100%; text-align: center; }
 
     /* Wider readout than the matrix's: angles go to "-180". */
     .slider-group {
