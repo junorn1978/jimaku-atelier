@@ -311,7 +311,7 @@ export function wireSubtitlePresets(row) {
   const themesBtn  = row.querySelector('.sub-preset-themes');
   const curDots    = themesBtn.querySelector('.sub-preset-current-dots');
   const curName    = themesBtn.querySelector('.sub-preset-current-name');
-  const modified   = themesBtn.querySelector('.sub-preset-modified');
+  const modified   = row.querySelector('.sub-preset-modified');
   const menu       = row.querySelector('.sub-preset-menu');
   const grid       = menu.querySelector('.sub-preset-grid');
   const mine       = menu.querySelector('.sub-preset-mine');
@@ -350,6 +350,7 @@ export function wireSubtitlePresets(row) {
     clearTimeout(noticeTimer);
     undoSnap = snap;
     noticeText.textContent = text;
+    noticeText.hidden = !text;
     undoBtn.hidden = !snap;
     notice.hidden = false;
     noticeTimer = setTimeout(() => { notice.hidden = true; undoSnap = null; }, snap ? 8000 : 3000);
@@ -435,7 +436,7 @@ export function wireSubtitlePresets(row) {
       const before = snapshot();
       if (!applyPreset(item.dataset.preset)) return;
       menu.hidePopover();
-      showNotice(t('style.preset.applied').replace('{name}', presetName(item.dataset.preset)), before);
+      showNotice('', before);
     });
   }
 

@@ -446,22 +446,30 @@
      of the set it matches (or was last, then "edited") — and the chevrons of
      a pop-up button. It shows a state, so it is not lit for a theme in use;
      only while its menu is open. */
+  .sub-preset-modified {
+    font-size: var(--text-xs);
+    color: var(--color-text-faint);
+    white-space: nowrap;
+  }
+
   .sub-preset-themes {
     flex-shrink: 0;
     anchor-name: --sub-preset-themes;
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
+    width: 160px;
     height: var(--preset-chip-h);
     padding-inline: 10px 8px;
     white-space: nowrap;
 
-    .sub-preset-modified {
-      margin-left: calc(-1 * var(--space-1));
-      font-size: var(--text-xs);
-      color: var(--color-text-faint);
+    .sub-preset-current-dots { flex-shrink: 0; }
+    .sub-preset-current-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    svg { opacity: 0.6; }
+    svg { flex-shrink: 0; margin-left: auto; opacity: 0.6; }
 
     &:has(+ .sub-preset-menu:popover-open) {
       background: var(--color-accent-soft);
@@ -546,11 +554,11 @@
     }
   }
 
-  /* After applying or saving: a line of text at the row's far end, with undo
-     after an apply. Placed last so its appearing never moves the buttons. */
+  /* After applying or saving: a line of text at the row's start, with undo
+     after an apply. Placed first so it expands into the gap on the left of the
+     right-aligned preset row without moving the buttons. */
   .sub-preset-notice {
-    order: 99;
-    margin: 0 0 0 auto;
+    margin: 0;
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);

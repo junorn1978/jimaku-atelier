@@ -232,7 +232,7 @@
   "style.preset.custom.head": "マイテーマ（「保存」でいまの色を記録）",
   "style.preset.save": "保存",
   "style.preset.save.title": "いまの配色（縁取りの種類を含む）を「{name}」に保存します（前の内容は上書きされます）",
-  "style.preset.modified": "・変更あり",
+  "style.preset.modified": "変更あり",
   "style.preset.customLook": "カスタム",
   "style.preset.saveTo": "マイテーマに保存",
   "style.preset.saveTo.head": "保存先（いまの配色で上書き）",

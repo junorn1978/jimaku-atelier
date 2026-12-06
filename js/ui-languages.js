@@ -554,11 +554,19 @@ export function mountLanguagesTab(container, appearance) {
                applying goes through the menu, and is undoable for a moment;
                saving to マイテーマ is its own button. -->
           <section class="sub-preset-row" aria-labelledby="sub-preset-label">
+            <!-- After a set is applied from the menu: what was applied, and the way
+                 back to the colours it replaced, for a few seconds. Placed before the
+                 label so appearing expands into the gap on the left instead of shifting
+                 the right-aligned controls. -->
+            <p class="sub-preset-notice" role="status" aria-live="polite" hidden>
+              <span class="sub-preset-notice-text"></span>
+              <button type="button" class="link-btn sub-preset-undo" data-i18n="style.preset.undo">元に戻す</button>
+            </p>
+            <span class="sub-preset-modified" data-i18n="style.preset.modified" hidden>変更あり</span>
             <span class="lang-field-label" id="sub-preset-label" data-i18n="style.preset">配色</span>
             <button type="button" class="btn sub-preset-themes" popovertarget="sub-preset-menu">
               <span class="sub-preset-dots sub-preset-current-dots" aria-hidden="true"></span>
               <span class="sub-preset-current-name"></span>
-              <span class="sub-preset-modified" data-i18n="style.preset.modified" hidden>・変更あり</span>
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
             </button>
 
@@ -575,12 +583,6 @@ export function mountLanguagesTab(container, appearance) {
               <div class="sub-preset-save-list"></div>
             </div>
 
-            <!-- After a set is applied from the menu: what was applied, and the way
-                 back to the colours it replaced, for a few seconds. -->
-            <p class="sub-preset-notice" role="status" aria-live="polite" hidden>
-              <span class="sub-preset-notice-text"></span>
-              <button type="button" class="link-btn sub-preset-undo" data-i18n="style.preset.undo">元に戻す</button>
-            </p>
             <div class="sub-preset-menu" id="sub-preset-menu" popover
                  data-i18n-aria-label="style.preset.title" aria-label="字幕の配色">
               <!-- The outline setting itself, and the switch between the two lists
