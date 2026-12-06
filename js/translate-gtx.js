@@ -1,36 +1,20 @@
 /**
  * @file translate-gtx.js
- * @description Google translate-pa (translateHtml) provider. Posts each
- * (text, source, target) triple to the same endpoint Chrome uses internally
- * for "Translate this page". The endpoint, key and client tag are Chrome's own
- * constants rather than anything the user owns, so they live here as literals —
- * see GTX below.
- *
- * "gtx" is a borrowed name, not the endpoint: it is the usual nickname for
- * Google's free translate_a/single?client=gtx, which this provider has never
- * called — it has posted to translateHtml since the first commit. Kept because
- * 'gtx' is a stored settings value (translationMode, shared with the second
- * window) and the gtxCode field in language_config.json; renaming it would
- * need a migration for nothing the user can see ("Google 翻訳" in the UI).
- *
- * Public surface:
- *   translateGtx(text, targetLangIds, sourceLangId)
- *     → { translations: string[] }   (positionally aligned with targetLangIds)
- *
- * Errors propagate to the caller; the controller surfaces them in the
- * status display.
+ * @description Google translate-pa (translateHtml) provider — uses the same
+ * endpoint as Chrome's built-in "Translate this page". "gtx" is a borrowed
+ * nickname: this provider has posted to translateHtml since the first commit and
+ * never called translate_a/single?client=gtx. The name is kept only because it is
+ * a stored settings value (`translationMode`) and the `gtxCode` field in
+ * language_config.json. Errors propagate to the caller.
  */
 
 import { isDebugEnabled } from './logger.js';
 import { getLang } from './languages.js';
 
-/* Chrome's public "te_lib" translate-pa client credentials — the same three
-   values the browser's own "Translate this page" sends. Not a secret and not
-   per-user, which is why they are literals instead of a config file: the file
-   only ever held these, so it was a loading step, a failure path and an easy
-   way to ship the wrong thing, in exchange for flexibility the custom-URL
-   engine already provides. If Google ever rotates them, edit them here.
-   Reference: the values Chrome sends to translate-pa.googleapis.com. */
+/* Chrome's public "te_lib" translate-pa constants (not per-user secrets;
+   update here if Google ever rotates them). Literals on purpose: a config file
+   used to hold only these and was removed as an extra load step and failure
+   path; the custom-URL engine already covers other endpoints. */
 const GTX = {
   endpoint:  'https://translate-pa.googleapis.com/v1/translateHtml',
   apiKey:    'AIzaSyATBXajvzQLTDHEQbcpq0Ihe0vWDHmO520',

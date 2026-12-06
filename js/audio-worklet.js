@@ -1,38 +1,18 @@
 /**
  * @file audio-worklet.js
- * @description Audio-thread half of audio-input.js. Passes the input
- * through to the recogniser's track, and on the way:
- *
- *  - can hold the output (silence to the recogniser, real audio queued) and
- *    later release the queue;
- *  - catches up on what the queue costs in latency: plays it at SPEEDUP
- *    (WSOLA, pitch kept) and skips quiet stretches. Skipping alone is not
- *    enough — a speaker who never pauses leaves nothing to skip, and every
- *    session switch then adds another 0.5–0.8s for good (measured: 3 minutes
- *    of non-stop talk drifted from 0.23s to 1.89s behind with skipping only,
- *    and stayed at 0.13–0.21s with the speed-up);
- *  - detects pauses in what the recogniser is hearing, so speech.js can end a
- *    session where nobody is talking (or, for a custom STT server, tell the
- *    server) — judged on a denoised copy, so music in the background does not
- *    read as talking (see Denoiser);
- *  - for a custom STT server (stt-custom.js), hands what the recogniser hears
- *    to the main thread as 16-bit PCM chunks (see tapBlock).
- *
- * Pauses are detected on the output, not the microphone. The two differ by
- * whatever is still queued, and a pause in the room while the recogniser is
- * a second behind is, to the recogniser, the middle of a word: ending the
- * session there cut words in half (live stream test, 2026-09-28).
- *
- * Runs per 128-frame block on the audio thread, so none of it depends on
- * main-thread timers.
+ * @description Audio-thread processor (128-frame blocks, independent of main-thread timers)
+ * sitting between the input stream and the recogniser's track. It:
+ *  - holds output (sending silence while queueing input) and replays the queue on release;
+ *  - catches up on queued lag via quiet-skipping + pitch-preserving WSOLA speedup (skipping
+ *    alone drifts when a speaker never pauses);
+ *  - detects pauses on a denoised copy of the output (not the mic, so queued lag doesn't
+ *    cut words mid-utterance, and background music doesn't read as speech);
+ *  - taps 16-bit PCM chunks to the main thread for a custom STT server (stt-custom.js).
  */
 
-/* Level tracking (tuned on stream audio with background music): quiet is the
-   level below whichever is higher — a fixed gate, or dropDb under the recent
-   speech level. Both come in from audio-input.js, which the level test shares
-   them with. The speech level follows speech with a time constant, not a
-   per-block factor: a per-block factor sinks it to the music's level within
-   ~0.1s, and then nothing is ever 12dB below it. */
+/* Quiet threshold is max(gateDb, speechLevel - dropDb), shared with audio-input.js.
+   Speech level tracks with a time constant rather than a per-block factor so brief
+   gaps don't sink it to background-music level. */
 const LEVEL_SEC      = 0.05;   // RMS smoothing
 const SPEECH_SEC     = 1.5;    // speech-level tracking
 
@@ -41,25 +21,19 @@ const SHORT_SEC      = 0.15;   // …and this long a short one (a breath between
 const HEARTBEAT_SEC  = 0.5;    // 'speech' repeats this often while talking
 const GAP_REPORT_SEC = 0.1;    // quiet stretches from this long are reported (diagnostics)
 
-/* Catch-up: a queued block is skipped only when it sits inside a quiet
-   stretch at least this long, so gaps between syllables survive. */
+/* Catch-up skipping: only drop queued blocks inside a quiet stretch >= SKIP_QUIET_SEC
+   (preserves inter-syllable gaps) with at least SKIP_GUARD_SEC of quiet trailing
+   (prevents smoothing lag from clipping soft word-initial consonants). Looking only
+   one block ahead was measured insufficient: catching up after a drain skipped 296ms
+   and turned たすかる into アーカル (live stream, 2026-10-05). */
 const SKIP_QUIET_SEC = 0.1;
-/* …and only when the blocks for this long after it are quiet too. Blocks are
-   tagged with the input's smoothed level as they arrive, and the smoothing
-   lags a word's onset: the start of a word after silence — a soft consonant,
-   the t of た — is still tagged quiet. Looking one block ahead was not enough:
-   a session opened right after a drain skipped 296ms while catching up and
-   heard たすかる as アーカル (live stream, 2026-10-05). */
 const SKIP_GUARD_SEC = 0.1;
 const QUEUE_SEC      = 10;     // past this the oldest audio is lost
 
-/* More than TARGET_LAG_SEC queued: play at SPEEDUP until back within it.
-   1.25 is the fastest recognition was measured to still cope with,
-   fast-talking streamers included. */
+/* Queue lag > TARGET_LAG_SEC plays at SPEEDUP (fastest rate recognition reliably handles). */
 const SPEEDUP        = 1.25;
 const TARGET_LAG_SEC = 0.15;
-/* WSOLA: 20ms frames at 50% overlap; each seam is placed where the waveform
-   fits best within ±SEARCH_SEC. */
+/* WSOLA: 20ms frames, 50% overlap, best seam search within ±SEARCH_SEC. */
 const FRAME_SEC      = 0.02;
 const SEARCH_SEC     = 0.005;
 const LAG_REPORT_SEC = 1;      // while queueing, the lag is reported this often (diagnostics)
@@ -103,21 +77,12 @@ class LevelTracker {
 }
 
 /* ---- denoised level, for the pause detector only ----
-
-   With background music the room never goes quiet: on a laptop microphone
-   with BGM playing, speech measured only 2–3dB above the music, against the
-   12dB a pause needs, and every session ran to the 20s cap. RNNoise strips
-   the music from a copy of the signal and the level is read off that copy.
-   What the recogniser hears is untouched — denoising tends to cost a robust
-   recogniser accuracy rather than gain it, which is why the browser's own
-   processing is off too (see audio-input.js).
-
-   RNNoise (Xiph, BSD-3; wasm build by Jitsi, Apache-2.0 — js/vendor/) works
-   on 10ms frames at 48kHz, in 16-bit sample scale. Other rates are
-   interpolated up: the detector needs a level, not fidelity. The
-   wasm is the bare emscripten build — its two imports are the heap-growth and
-   big-memcpy helpers, and its exports are minified (names per the emscripten
-   glue shipped with it). */
+   BGM prevents the raw level from dropping enough to trigger pauses, so RNNoise
+   strips music from a copy for level measurement only; the recogniser receives
+   the raw audio (denoising tends to hurt recognition accuracy).
+   RNNoise (Xiph, BSD-3; wasm build by Jitsi, Apache-2.0 — js/vendor/) expects
+   48kHz, 10ms frames, 16-bit scale (other rates are interpolated for level use).
+   Bare Emscripten wasm: two imports (heap grow, memcpy) and minified exports. */
 const RNN_RATE  = 48000;
 const RNN_FRAME = 480;
 const RNN_SCALE = 32768;
@@ -447,14 +412,10 @@ class InputProcessor extends AudioWorkletProcessor {
   }
 
   /* ---- probe (diagnostics) ----
-     What the recogniser is actually fed, window by window: the output level
-     as is (averaged over the window), the detector's (denoised) view of it
-     (its smoothed level at the window's end, what it was judging by just
-     then), and how much audio the catch-up threw away in the window.
-     speech.js starts one at each session's onaudiostart and it runs until
-     the next one replaces it, so a session fed speech that returned nothing
-     shows as such end to end. Windows are fine-grained for the first
-     `fineSec`, where the start-up questions are, and coarser after. */
+     Reports windowed snapshots of what the recogniser receives: raw output level
+     (window avg), denoised detector level (smoothed at window end), and skipped/dropped
+     catch-up counts. Started by speech.js on onaudiostart until replaced; uses `fineMs`
+     windows for the first `fineSec` (startup inspection), then coarser `ms` windows. */
   startProbe({ fineSec, fineMs, ms }) {
     this.probe = {
       fine:   Math.round(fineSec / this.blockSec),

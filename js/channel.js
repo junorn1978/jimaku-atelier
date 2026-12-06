@@ -1,27 +1,19 @@
 /**
  * @file channel.js
- * @description Which window this is: the app (1), or the second window
- * (index.html?ch=2) that recognises another input of its own — a guest's
- * microphone, a call's audio — and puts it out separately. Two at most: a
- * third would be one more thing to keep apart on stream than people manage.
+ * @description Window channel ID: 1 (default) or 2 (?ch=2), running as a separate
+ * window for a second input (e.g. guest mic / call audio). Each window runs its
+ * own recognition/translation; only same-origin shared resources need separation
+ * (store.js, subtitle-window-protocol.js, obs.js, overlay.html). The subtitle
+ * window inherits ?ch=2 from its own URL so each pair matches automatically.
  *
- * The second window is a whole second app rather than a second lane inside
- * this one. Each window recognises, translates and keeps its own state the
- * way one always has; what has to be kept apart is only what the two share
- * by being one origin: the settings (store.js), the subtitle window's channel
- * and name (subtitle-window-protocol.js), and OBS's events and sources (obs.js,
- * overlay.html). Two windows each running start(track) do not stop each other
- * (measured on Chrome 155, 2026-10-09).
- *
- * The subtitle window reads its own URL too: the app opens it with the same
- * ?ch=2, so both sides of one pair agree without asking.
+ * Two windows each calling recognition.start(track) don't interrupt each other
+ * (measured on Chrome 155, 2026-10-09), so no cross-window coordination is needed.
+ * Two at most: a third would be more than people can keep apart on stream.
  */
 
 export const CHANNEL = new URLSearchParams(location.search).get('ch') === '2' ? 2 : 1;
 
-/* A name of something both windows would otherwise share. The first window's
-   names are the ones used before there was a second, so nothing set up then
-   has to be set up again. */
+/* Suffixes shared keys for channel 2; channel 1 keeps original names for backward compatibility. */
 export function perChannel(name) {
   return CHANNEL === 2 ? `${name}-ch2` : name;
 }

@@ -1,23 +1,13 @@
 /**
  * @file audio-input.js
- * @description The microphone as a MediaStreamTrack the recogniser is started
- * on — recognition.start(track) instead of letting it open the default device
- * itself. Owning the audio is what makes three things possible:
+ * @description Owns the input MediaStreamTrack passed to recognition.start(track)
+ * instead of letting the recogniser open the default mic itself. This enables:
+ *  - device selection and tab/window audio sharing (overrides mic while active);
+ *  - independent pause detection (see speech.js) and audio buffering/replay on restart;
+ *  - faster session restarts by avoiding mic re-open overhead.
  *
- *  - choosing the device;
- *  - knowing when the speaker pauses, independently of the recogniser, so a
- *    session can be ended where ending it loses nothing (see speech.js);
- *  - holding the audio back for a moment and replaying it, so the recogniser
- *    can finish what it already heard before its session is torn down.
- *
- * Measured on stream audio (2026-09-28): a session restarted on a live track is listening again ~20ms
- * after abort(), against ~110ms when the recogniser opens the mic itself.
- *
- * Browser-side processing (echo cancellation, noise suppression, auto gain) is
- * off: the recogniser has its own front end and did no worse on the raw signal.
- *
- * Also holds the share of a browser tab's (or an app window's) audio, which
- * recognition listens to instead of the microphone while it is on.
+ * Browser audio processing (AEC/NS/AGC) is disabled because the recogniser runs
+ * its own front end.
  */
 
 import { isEdge } from './env.js';
@@ -142,20 +132,15 @@ async function openStream(deviceId) {
   return { stream: await navigator.mediaDevices.getUserMedia({ audio: PROCESSING_OFF }), fellBack: !!deviceId };
 }
 
-/* Edge's recogniser only accepts a 16kHz track; 48kHz mono yields nothing.
-   (Measured 2026-09-27.) Chrome takes the native rate — the context's, which
-   follows the default output device, not the microphone. Chrome forwards that
-   rate untouched and its recogniser hears nothing above 48kHz (measured
-   2026-11-16; Google's speech service documents 8000–48000), so a rate outside
-   that range is brought to 48kHz, and one inside it is left alone.
-   A custom STT server is sent 16kHz too (docs/custom-stt.html): the browser does
-   the resampling, so the worklet only has to convert to 16-bit. */
-const EDGE_SAMPLE_RATE  = 16000;
-const STT_SAMPLE_RATE   = 16000;
-const CHROME_MIN_RATE   = 8000;
-const CHROME_MAX_RATE   = 48000;
+/* Sample-rate constraints per backend:
+   - Edge: requires 16kHz (higher rates yield no results).
+   - Chrome: AudioContext follows the output device, but speech recognition only supports 8–48kHz; clamp outliers to 48kHz.
+   - Custom STT: fixed 16kHz so the browser resamples and the worklet only converts to 16-bit (see docs/custom-stt.html). */
+const EDGE_SAMPLE_RATE = 16000;
+const STT_SAMPLE_RATE  = 16000;
+const CHROME_MIN_RATE  = 8000;
+const CHROME_MAX_RATE  = 48000;
 
-/* The context the graph runs in, at the rate the recogniser can take. */
 function createContext(tap) {
   if (tap)    return new AudioContext({ sampleRate: STT_SAMPLE_RATE });
   if (isEdge) return new AudioContext({ sampleRate: EDGE_SAMPLE_RATE });
