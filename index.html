@@ -256,85 +256,90 @@
 
           </div>
 
-          <button type="button" class="icon-btn" id="toggle-manual" aria-pressed="false"
-                  data-i18n-title="header.action.toggleManual" title="テキスト翻訳の表示／非表示">
-            <!-- languages / translate icon -->
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="m5 8 6 6"/>
-              <path d="m4 14 6-6 2-3"/>
-              <path d="M2 5h12"/>
-              <path d="M7 2h1"/>
-              <path d="m22 22-5-10-5 10"/>
-              <path d="M14 18h6"/>
-            </svg>
-          </button>
+          <!-- The global actions, in an inset capsule of their own like the
+               audio source beside them, so the two read as matching groups.
+               Kept apart from it: they do unrelated things. -->
+          <div class="toolbar-globals">
+            <button type="button" class="icon-btn" id="toggle-manual" aria-pressed="false"
+                    data-i18n-title="header.action.toggleManual" title="テキスト翻訳の表示／非表示">
+              <!-- languages / translate icon -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m5 8 6 6"/>
+                <path d="m4 14 6-6 2-3"/>
+                <path d="M2 5h12"/>
+                <path d="M7 2h1"/>
+                <path d="m22 22-5-10-5 10"/>
+                <path d="M14 18h6"/>
+              </svg>
+            </button>
 
-          <!-- The panel is opened and closed by clicking the background, so this
-               is the lock for that gesture, not a second way to toggle it. Both
-               icons ship; CSS shows the one matching .is-active. -->
-          <button type="button" class="icon-btn lock-btn" id="toggle-lock" aria-pressed="false"
-                  data-i18n-title="header.action.toggleLock" title="背景クリックでの開閉をロック">
-            <!-- lock-open icon (shown while the gesture is live) -->
-            <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="11" width="18" height="11" rx="2"/>
-              <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
-            </svg>
-            <!-- lock icon (shown while locked) -->
-            <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="11" width="18" height="11" rx="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-            </svg>
-          </button>
+            <!-- The panel is opened and closed by clicking the background, so this
+                 is the lock for that gesture, not a second way to toggle it. Both
+                 icons ship; CSS shows the one matching .is-active. -->
+            <button type="button" class="icon-btn lock-btn" id="toggle-lock" aria-pressed="false"
+                    data-i18n-title="header.action.toggleLock" title="背景クリックでの開閉をロック">
+              <!-- lock-open icon (shown while the gesture is live) -->
+              <svg class="lock-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+              </svg>
+              <!-- lock icon (shown while locked) -->
+              <svg class="lock-icon-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </button>
 
-          <button type="button" class="icon-btn" id="open-settings-dialog"
-                  data-i18n-title="header.action.settings" title="設定">
-            <!-- gear icon -->
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
-            </svg>
-          </button>
+            <button type="button" class="icon-btn" id="open-settings-dialog"
+                    data-i18n-title="header.action.settings" title="設定">
+              <!-- gear icon -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+              </svg>
+            </button>
 
-          <!-- Interface language (wired in js/main.js). Among the global
-               actions rather than the setup capsules: it is detected from the
-               browser (js/store.js), rarely touched again, and belongs to the
-               whole app rather than to a tab. Kept while the panel is
-               collapsed, like its neighbours, so the icons beside it never
-               shift. It used to sit beside the signature at the bottom of the
-               Languages tab, out of reach from the other tabs. The globe is the way in that needs no reading, for someone who
-               has landed in a language they cannot read; the menu items are
-               each language's own name for the same reason. -->
-          <button type="button" class="icon-btn lang-btn" id="lang-btn" popovertarget="lang-menu"
-                  data-i18n-title="aria.interfaceLanguage" title="表示言語">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M2 12h20"/>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-            </svg>
-            <span class="lang-btn-current">JP</span>
-          </button>
-          <div class="lang-menu" id="lang-menu" popover role="menu"
-               data-i18n-aria-label="aria.interfaceLanguage" aria-label="表示言語">
-            <button type="button" role="menuitemradio" data-lang="ja" data-short="JP" lang="ja">日本語</button>
-            <button type="button" role="menuitemradio" data-lang="zh-TW" data-short="中" lang="zh-TW">繁體中文</button>
-            <button type="button" role="menuitemradio" data-lang="en" data-short="EN" lang="en">English</button>
+            <!-- Interface language (wired in js/main.js). Among the global
+                 actions rather than the setup capsules: it is detected from the
+                 browser (js/store.js), rarely touched again, and belongs to the
+                 whole app rather than to a tab. Kept while the panel is
+                 collapsed, like its neighbours, so the icons beside it never
+                 shift. It used to sit beside the signature at the bottom of the
+                 Languages tab, out of reach from the other tabs. The globe is the way in that needs no reading, for someone who
+                 has landed in a language they cannot read; the menu items are
+                 each language's own name for the same reason. -->
+            <button type="button" class="icon-btn lang-btn" id="lang-btn" popovertarget="lang-menu"
+                    data-i18n-title="aria.interfaceLanguage" title="表示言語">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M2 12h20"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+              <span class="lang-btn-current">JP</span>
+            </button>
+            <div class="lang-menu" id="lang-menu" popover role="menu"
+                 data-i18n-aria-label="aria.interfaceLanguage" aria-label="表示言語">
+              <button type="button" role="menuitemradio" data-lang="ja" data-short="JP" lang="ja">日本語</button>
+              <button type="button" role="menuitemradio" data-lang="zh-TW" data-short="中" lang="zh-TW">繁體中文</button>
+              <button type="button" role="menuitemradio" data-lang="en" data-short="EN" lang="en">English</button>
+            </div>
+
+            <!-- The only entry to the walkthrough (js/tour.js). It sits in the
+                 toolbar rather than beside the version signature in the Languages
+                 tab because the toolbar is the one region that survives
+                 .panel-collapsed and every tab switch — and "how do I get the
+                 panel back?" is asked precisely when that signature is hidden.
+                 On the first launches it wears a ring; see .is-hinting. -->
+            <button type="button" class="icon-btn" id="open-tour"
+                    data-i18n-title="header.action.tour" title="使い方ガイド">
+              <!-- circle-help icon -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/>
+                <path d="M12 17h.01"/>
+              </svg>
+            </button>
           </div>
-
-          <!-- The only entry to the walkthrough (js/tour.js). It sits in the
-               toolbar rather than beside the version signature in the Languages
-               tab because the toolbar is the one region that survives
-               .panel-collapsed and every tab switch — and "how do I get the
-               panel back?" is asked precisely when that signature is hidden.
-               On the first launches it wears a ring; see .is-hinting. -->
-          <button type="button" class="icon-btn" id="open-tour"
-                  data-i18n-title="header.action.tour" title="使い方ガイド">
-            <!-- circle-help icon -->
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/>
-              <path d="M12 17h.01"/>
-            </svg>
-          </button>
         </div>
       </div>
       <!-- The settings tabs, along the card's top edge above the body they

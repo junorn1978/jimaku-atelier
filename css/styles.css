@@ -131,6 +131,9 @@
     --radius-md:       10px;
     --radius-lg:       16px;
     --radius-full:     999px;
+    /* The toolbar's two inset capsules (audio source, global actions) share
+       this height so they line up. */
+    --toolbar-capsule-h: 34px;
     --space-1:         4px;
     --space-2:         8px;
     --space-3:         12px;
@@ -461,7 +464,7 @@
     margin: 0 auto var(--card-inset);
     background: var(--color-surface-1);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-sm);
     /* No drop shadow, deliberately. The window is always the keyed surface in
        obs.mode.capture, and --shadow-2 spills a 16px gradient of translucent
        black onto --sub-bg: measured on a 1280x720 render, the 26 rows above the
@@ -509,7 +512,7 @@
         padding: 4px 12px 8px;
         font-size: var(--text-md);
         color: var(--color-text-dim);
-        border-radius: var(--radius-md) var(--radius-md) 0 0;
+        border-radius: var(--radius-sm) var(--radius-sm) 0 0;
         transition: color 0.15s, background 0.15s;
 
         &:hover {
@@ -548,21 +551,24 @@
       gap: var(--space-2);
 
       .settings-nav-group {
+        height: var(--toolbar-capsule-h);
         display: flex;
         align-items: center;
         gap: 2px;
         padding: 3px;
         background: var(--fill-inset);
         border: 1px solid var(--color-border);
-        border-radius: var(--radius-full);
+        border-radius: var(--radius-sm);
       }
 
       /* The source button is a material chip that rises on hover. */
       .mic-btn {
-        padding: 3px 12px;
+        height: 100%;
+        padding: 0 12px;
         font-size: var(--text-md);
         color: var(--color-text-dim);
-        border-radius: var(--radius-full);
+        /* Inset 3px inside .settings-nav-group, so its corner stays concentric. */
+        border-radius: calc(var(--radius-sm) - 3px);
         transition: color 0.15s, background 0.15s, transform 0.15s var(--ease-out);
 
         &:hover {
@@ -617,7 +623,7 @@
     gap: var(--space-1);
     padding: 5px var(--space-4);
     border: 0;
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-sm);
     background: var(--fill-1);
     color: var(--color-text);
     font-size: var(--text-sm);
@@ -695,7 +701,7 @@
     height: 32px;
     display: inline-grid;
     place-items: center;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     color: var(--color-text-dim);
     transition: background 0.15s, color 0.15s, transform 0.15s var(--ease-out);
 
@@ -731,13 +737,13 @@
     gap: 2px;
     padding: 2px;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--fill-inset);
 
     /* button-based variant (i18n switcher) */
     button {
       padding: 3px 10px;
-      border-radius: calc(var(--radius-md) - 3px);
+      border-radius: calc(var(--radius-sm) - 3px);
       color: var(--color-text-dim);
       font-size: var(--text-sm);
       letter-spacing: 0.5px;
@@ -768,7 +774,7 @@
 
     label > span {
       padding: 3px 10px;
-      border-radius: calc(var(--radius-md) - 3px);
+      border-radius: calc(var(--radius-sm) - 3px);
       color: var(--color-text-dim);
       font-size: var(--text-sm);
       transition: background 0.15s, color 0.15s, transform 0.15s var(--ease-out);
@@ -942,7 +948,7 @@
     max-width: min(320px, 80vw);
     background: var(--color-surface-2);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow-2);
     padding: var(--space-3);
     color: var(--color-text);
@@ -959,7 +965,7 @@
     background: var(--color-surface-2);
     color: var(--color-text);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     padding: 5px 10px;
     font-size: var(--text-md);
     width: 100%;
