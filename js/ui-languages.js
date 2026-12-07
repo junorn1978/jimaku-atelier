@@ -263,7 +263,7 @@ export function mountLanguagesTab(container, appearance) {
     <div class="lang-layout">
       <!-- Two grouped cards of equal width, the way grouped settings are laid
            out: a small heading above each card, rows of "name on the left,
-           control on the right" divided by hairlines. On the left what the
+           control on the right". On the left what the
            three subtitle lines say (and the offline recognition pack, about
            the source line), on the right how the translations are made. Both
            cards share one surface: colour is kept for state (the status dot,
@@ -326,7 +326,10 @@ export function mountLanguagesTab(container, appearance) {
            the matrix's last row, squeezed into the width the appearance
            columns left. -->
       <section class="lang-group lang-engine" aria-labelledby="engine-card-title">
-        <h3 class="group-title" id="engine-card-title">${ICON_ENGINE}<span data-i18n="lang.engine">翻訳エンジン</span></h3>
+        <!-- The license's "Built with PLaMo" notice (art. 4), linked to the
+             license itself, beside the heading while PLaMo is picked: in
+             view whatever the model's state, and off the card's rows. -->
+        <h3 class="group-title" id="engine-card-title">${ICON_ENGINE}<span data-i18n="lang.engine">翻訳エンジン</span><a class="plamo-credit" id="engine-plamo-credit" target="_blank" rel="noopener" hidden>Built with PLaMo</a></h3>
         <div class="group-card">
         <div class="group-row engine-picker-row">
             <span class="lang-field-label" data-i18n="lang.engine.picker">エンジン</span>
@@ -368,9 +371,7 @@ export function mountLanguagesTab(container, appearance) {
               <button type="button" class="btn" id="engine-translator-download" data-i18n="lang.engine.translator.download" hidden>ダウンロード</button>
               <p class="manual-status" id="engine-prompt-status" role="status" aria-live="polite" hidden></p>${statusChip('prompt')}
               <!-- PLaMo: the size picker shows on the pick, since it decides
-                   what the download button fetches. The credit is the
-                   license's "Built with PLaMo" notice (art. 4), linked to
-                   the license itself. -->
+                   what the download button fetches. -->
               <p class="manual-status" id="engine-plamo-status" role="status" aria-live="polite" hidden></p>${statusChip('plamo')}
               <select class="select select-compact plamo-model-select" id="engine-plamo-model" data-bind="plamoModel"
                       data-i18n-aria-label="lang.engine.plamo.model" aria-label="PLaMo モデル" hidden>
@@ -408,12 +409,6 @@ export function mountLanguagesTab(container, appearance) {
               <button type="button" class="text-btn danger" id="engine-plamo-delete" data-i18n="lang.engine.plamo.delete" hidden>モデルを削除</button>
             </div>
         </div>
-        <!-- The license's "Built with PLaMo" notice (art. 4), linked to the
-             license itself: a footnote under the card, the way grouped
-             settings carry their small print. -->
-        <p class="group-foot">
-          <a class="plamo-credit" id="engine-plamo-credit" target="_blank" rel="noopener" hidden>Built with PLaMo</a>
-        </p>
       </section>
 
       <!-- On the headings' line, at the right edge: a setting of the whole
@@ -536,8 +531,7 @@ export function mountLanguagesTab(container, appearance) {
            card like the Languages tab's. The line's language is set on the
            Languages tab and named here, read-only, under the line's name.
            A line that is not translated has nothing to style: its row says
-           so and links back to the Languages tab (both unused lines share one
-           row). The header comes in two tiers — the three colours, then the
+           so (both unused lines share one row). The header comes in two tiers — the three colours, then the
            size and the two widths — so each part's colour and width read
            side by side. Rows are display:contents wrappers so their cells
            join the outer grid and every control of the same kind lines up. -->
@@ -769,7 +763,6 @@ export function mountLanguagesTab(container, appearance) {
           ${styleCells('source')}
           <p class="line-unused-note">
             <span data-i18n="style.lineUnused">翻訳しない設定です。</span>
-            <button type="button" class="link-btn" data-goto-tab="languages" data-i18n="style.lineUnused.add">言語タブで追加</button>
           </p>
         </div>
 
@@ -781,7 +774,6 @@ export function mountLanguagesTab(container, appearance) {
           ${styleCells('target1')}
           <p class="line-unused-note">
             <span data-i18n="style.lineUnused">翻訳しない設定です。</span>
-            <button type="button" class="link-btn" data-goto-tab="languages" data-i18n="style.lineUnused.add">言語タブで追加</button>
           </p>
         </div>
 
@@ -793,7 +785,6 @@ export function mountLanguagesTab(container, appearance) {
           ${styleCells('target2')}
           <p class="line-unused-note">
             <span data-i18n="style.lineUnused">翻訳しない設定です。</span>
-            <button type="button" class="link-btn" data-goto-tab="languages" data-i18n="style.lineUnused.add">言語タブで追加</button>
           </p>
         </div>
       </div>
@@ -848,16 +839,6 @@ function wireLineState(appearance) {
   };
   for (const key of ['target1LangId', 'target2LangId']) subscribe(key, paint);
   paint();
-
-  appearance.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-goto-tab]');
-    if (!btn) return;
-    const line = btn.closest('.lang-matrix-row')?.dataset.line;
-    document.getElementById(`tab-btn-${btn.dataset.gotoTab}`)?.click();
-    /* Land on the picker that would bring this line back. */
-    const bind = { target1: 'target1LangId', target2: 'target2LangId' }[line];
-    if (bind) document.querySelector(`#tab-languages select[data-bind="${bind}"]`)?.focus();
-  });
 }
 
 /* The advanced popover's two switches are views of existing settings rather

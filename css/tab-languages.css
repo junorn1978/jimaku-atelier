@@ -38,16 +38,6 @@
     /* PLaMo's size picker: "2B" / "0.8B" need none of .select-compact's
        150px. */
     > .plamo-model-select { flex-shrink: 0; width: auto; min-width: 0; }
-
-    /* The license's "Built with PLaMo" notice, linked to the license. Quiet
-       like a footnote, but kept on one line: it is a required notice. */
-    > .plamo-credit {
-      flex-shrink: 0;
-      white-space: nowrap;
-      font-size: 0.8em;
-      color: var(--color-text-dim);
-      &:hover { color: var(--color-accent); }
-    }
   }
 
   /* A steady engine state as a chip (js/ui-languages.js, engineStatusLine):
@@ -754,8 +744,8 @@
 
   /* --- Languages tab: two grouped cards (languages | engine) ---
      The way grouped settings are laid out: a small heading above each card,
-     rows of "name on the left, control on the right" divided by hairlines,
-     the controls lining up down the right edge. Equal columns and equal card
+     rows of "name on the left, control on the right", the controls lining
+     up down the right edge. Equal columns and equal card
      heights, so the two groups weigh the same. Both cards share one surface,
      a step lighter than the panel; colour is kept for state — the status dot,
      the red delete, the dimmed "none" — not for telling the groups apart. */
@@ -767,9 +757,9 @@
        engine card keeps the languages card's height when it has fewer rows
        (Google), its rows at the top, and the footnote under it never
        shortens it. */
-    grid-template-rows: auto auto auto;
+    grid-template-rows: auto 1fr auto;
     column-gap: var(--space-4);
-    align-content: start;
+    min-height: 100%;
     max-width: 960px;
     position: relative;   /* anchors .lang-tools on the headings' line */
   }
@@ -820,10 +810,6 @@
     padding: 4px var(--space-3);
     min-width: 0;
 
-    & + .group-row {
-      border-top: 1px solid color-mix(in oklab, var(--color-border) 70%, transparent);
-    }
-
     > .lang-field-label { flex-shrink: 0; }
   }
 
@@ -843,6 +829,18 @@
   /* Engine group. The picker takes the width the full engine names need,
      which .select-compact's 150px cut off ("AI 翻訳（PLaMo…"). */
   .lang-engine .engine-select { flex: 0 1 auto; width: auto; min-width: 0; max-width: 70%; }
+
+  /* The license's "Built with PLaMo" notice beside the engine heading while
+     PLaMo is picked. Quiet like small print, but on one line: it is a
+     required notice. */
+  .group-title > .plamo-credit {
+    margin-left: var(--space-1);
+    white-space: nowrap;
+    font-size: var(--text-xs);
+    font-weight: 400;
+    color: var(--color-text-faint);
+    &:hover { color: var(--color-accent); }
+  }
 
   /* Row 2: the state on the left, what the engine needs on the right. Gone
      when there is nothing in it (Google). A written-out status takes the
@@ -875,16 +873,6 @@
   /* While the recognition server translates, there is no engine state. */
   .lang-engine[data-stt-translates="true"] .group-row.engine-inline { display: none; }
 
-  /* Small print under the card. */
-  .group-foot {
-    margin: 4px 0 0 4px;
-    font-size: var(--text-xs);
-    color: var(--color-text-faint);
-    &:not(:has(> :not([hidden]))) { display: none; }
-
-    > .plamo-credit { color: inherit; &:hover { color: var(--color-accent); } }
-  }
-
   /* A button that reads as a link: no fill, just its label. */
   .text-btn,
   .link-btn {
@@ -904,7 +892,7 @@
   .appearance-layout {
     display: grid;
     gap: var(--space-3);
-    align-content: start;
+    min-height: 100%;
     max-width: 960px;
     min-width: 0;
   }
@@ -975,6 +963,7 @@
     :root[data-theme="light"] & { --group-surface: var(--fill-3); }
 
     display: grid;
+    grid-template-rows: auto 1fr;
     min-width: 0;
 
     > .group-card { padding: var(--space-2) var(--space-3) var(--space-1); }
@@ -1035,7 +1024,7 @@
   }
 
   /* A translation line set to "none" draws nothing: its controls give way to
-     a note across the appearance columns, linking to the Languages tab. */
+     a note across the appearance columns. */
   .line-unused-note {
     display: none;
     grid-column: 2 / -1;

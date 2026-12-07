@@ -201,7 +201,6 @@
   "style.followsSource": "= source",
   "style.targetsBoth": "Translation 1 & 2",
   "style.lineUnused": "Not translated.",
-  "style.lineUnused.add": "Set it on the Languages tab →",
   "style.outline": "Outline style",
   "style.outline.stroke": "Outline",
   "style.outline.bubble": "Bubble",
