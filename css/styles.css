@@ -59,31 +59,31 @@
     --text-md: 0.875rem;
     --text-lg: 1rem;
 
-    /* --- UI palette (dark, Apple system colors) --- */
-    --color-bg:            #151517;
-    --color-surface-1:     #1d1d20;   /* header, control panel, dialogs */
-    --color-surface-2:     #27272b;   /* inputs, inset tracks */
-    --color-surface-3:     #323238;   /* hover states, raised segments */
+    /* --- UI palette (dark) --- */
+    --color-bg:            #1A1B20;
+    --color-surface-1:     #22242A;   /* header, control panel, dialogs */
+    --color-surface-2:     #2C2E35;   /* inputs, inset tracks */
+    --color-surface-3:     #373A42;   /* hover states, raised segments */
     /* Menus and panels that open over the card. A step lighter than it, as
        macOS draws anything raised in dark mode: same as the card, a menu over
        it was told apart by a hairline alone. */
-    --color-surface-popover: #2c2c2e;
-    --color-border:        rgba(255, 255, 255, 0.08);   /* hairline */
-    --color-border-strong: rgba(255, 255, 255, 0.16);
-    --color-text:          rgba(255, 255, 255, 0.88);
-    --color-text-dim:      rgba(255, 255, 255, 0.55);
-    --color-text-faint:    rgba(255, 255, 255, 0.48);   /* ≈4.8:1 on surface-1, 4.5:1 on surface-2 */
-    --color-accent:        #0a84ff;
-    --color-accent-hover:  #2f94ff;
-    --color-accent-fill:       #0071e3;   /* white text on accent: 4.7:1 (#0a84ff is only 3.65:1) */
-    --color-accent-fill-hover: #0068d1;   /* hover darkens, so white text gets more contrast, not less */
+    --color-surface-popover: #30323A;
+    --color-border:        rgba(225, 232, 255, 0.10);   /* hairline */
+    --color-border-strong: rgba(225, 232, 255, 0.20);
+    --color-text:          #EEF0F4;
+    --color-text-dim:      #ADB1BC;
+    --color-text-faint:    #9DA1AC;
+    --color-accent:        #EC7D96;
+    --color-accent-hover:  #F599AE;
+    --color-accent-fill:       #BF4362;
+    --color-accent-fill-hover: #A33652;   /* hover darkens, so white text gets more contrast, not less */
     --color-accent-soft:   color-mix(in oklab, var(--color-accent) 20%, transparent);
-    --color-danger:        #ff453a;
-    --color-danger-fill:       #d70015;   /* white text on red: 5.4:1 (#ff453a is only 3.4:1) */
+    --color-danger:        #FF6B4A;
+    --color-danger-fill:       #d70015;
     --color-danger-fill-hover: #c4281c;   /* hover darkens, like --color-accent-fill-hover */
     --color-danger-text:       color-mix(in oklab, var(--color-danger) 85%, white);
-    --color-success:       #32d74b;
-    --color-warning:       #ffd60a;
+    --color-success:       #52C97E;
+    --color-warning:       #F5D25B;
 
     /* --- material fills (translucent, read over any surface) --- */
     --fill-1: rgba(255, 255, 255, 0.09);   /* resting controls */
@@ -229,12 +229,12 @@
      the accent, in both themes, so the two windows are told apart at a glance
      — the start button above all. Nothing else changes; the subtitles are
      the user's colours either way.
-     Contrast, measured: white on accent-fill 6.0:1 (dark), 6.9:1 (light). */
+     Contrast, measured: white on accent-fill 6.9:1 (light). */
   :root[data-ch="2"] {
-    --color-accent:            #bf5af2;
-    --color-accent-hover:      #c86ff5;
-    --color-accent-fill:       #8944ab;
-    --color-accent-fill-hover: #7a3a99;
+    --color-accent:            #BA78F5;
+    --color-accent-hover:      #CEA0FA;
+    --color-accent-fill:       #8C4BC2;
+    --color-accent-fill-hover: #763CA6;
   }
   :root[data-ch="2"][data-theme="light"] {
     --color-accent:            #7b3fa0;
