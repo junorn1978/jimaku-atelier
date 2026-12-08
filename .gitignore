@@ -32,3 +32,6 @@ __pycache__/
 .agents/
 .claude/
 skills-lock.json
+
+# --- local debug launcher (opens a remote debugging port for DevTools MCP) ---
+launch_chrome_debug.bat
