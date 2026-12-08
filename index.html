@@ -82,8 +82,8 @@
            reachable while the output fills the window — which is also why the
            card is the one region a background click ignores. -->
       <div class="control-toolbar">
-        <!-- The live controls: start/stop, and the subtitle window the
-             result goes out through. -->
+        <!-- The live controls: start/stop, and (while collapsed) the
+             subtitle window the result goes out through. -->
         <div class="toolbar-start">
           <!-- Shown in the second window only (css/toolbar.css): which window
                this is, where the eye goes when pressing start. -->
@@ -111,12 +111,13 @@
             </span>
           </button>
 
-          <!-- Opens or closes the subtitle window (js/subtitle-window.js) from
-               any OBS route and any tab, so putting it on stream is not three
-               clicks deep. Unlike the mic button it stays while the panel is
-               collapsed: that is when it is wanted, to bring back a window
-               closed by mistake. aria-pressed is the open state (js/ui-obs.js). -->
-          <button type="button" class="btn subwin-btn" id="subwin-btn" aria-pressed="false">
+          <!-- The subtitle window button's collapsed-state twin. The button
+               lives at the right of the tab row (.settings-head), which hides
+               with the panel; this copy shows only while collapsed
+               (css/toolbar.css), when it is wanted to bring back a window
+               closed by mistake. Both are wired by js/ui-obs.js and share the
+               open state. -->
+          <button type="button" class="btn subwin-btn" aria-pressed="false">
             <!-- app-window icon -->
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="2" y="4" width="20" height="16" rx="2"/>
@@ -368,6 +369,21 @@
                   aria-selected="false" tabindex="-1" data-tab="obs" class="tab-btn"
                   data-i18n="tab.obs">OBS</button>
         </div>
+        <!-- Opens or closes the subtitle window (js/subtitle-window.js) from
+             any OBS route and any tab, so putting it on stream is not three
+             clicks deep. At the tab row's right end, apart from start/stop:
+             it is set up once rather than pressed while live. While the
+             panel is collapsed this row is hidden and the toolbar's twin
+             above takes over. aria-pressed is the open state (js/ui-obs.js). -->
+        <button type="button" class="btn subwin-btn" aria-pressed="false">
+          <!-- app-window icon -->
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="M2 8h20"/>
+            <path d="M7 15h10"/>
+          </svg>
+          <span data-i18n="toolbar.subwin">字幕ウィンドウ</span>
+        </button>
       </div>
       <div class="settings-body" id="settings-body">
         <div class="tab-panel" id="tab-languages" role="tabpanel" aria-labelledby="tab-btn-languages"></div>

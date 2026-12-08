@@ -265,7 +265,8 @@ function wireSubtitleWindow(container) {
   subscribe('uiLang', render);
 }
 
-/* The toolbar's subtitle window button (index.html, #subwin-btn). Same toggle
+/* A subtitle window button (index.html, .subwin-btn: one at the tab row's end,
+   its twin in the toolbar while the panel is collapsed). Same toggle
    as the one in the OBS tab, but its label never changes — a toolbar button
    that swapped "open"/"close" would change width and shift its neighbours —
    so the state is carried by aria-pressed (lit while open) and the tooltip

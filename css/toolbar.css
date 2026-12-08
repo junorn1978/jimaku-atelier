@@ -187,13 +187,26 @@
   }
 
 
-  /* --- subtitle window button (toolbar; js/ui-obs.js) ---
-     Matches the mic button's box. Lit while the window is open, in the same
-     accent the mic button wears while its panel is up. */
+  /* --- subtitle window button (tab row, and toolbar while collapsed;
+         js/ui-obs.js) ---
+     Lit while the window is open, in the same accent the mic button wears
+     while its panel is up. The tab row's one sits on the row's right end;
+     the toolbar's twin matches the mic button's box and shows only while the
+     panel is collapsed, when the tab row is hidden. */
   .subwin-btn {
-    align-self: stretch;
     padding-inline: 14px;
     white-space: nowrap;
+
+    /* On the tab row: centred on the tab labels, which sit 2px above their
+       buttons' centre (4px top, 8px bottom padding). Moved rather than
+       given a margin, which made the row taller than the tabs. */
+    .settings-head > & { translate: 0 -2px; }
+
+    .toolbar-start & {
+      display: none;
+      align-self: stretch;
+      .panel-collapsed & { display: inline-flex; }
+    }
 
     &[aria-pressed="true"] {
       background: var(--color-accent-soft);

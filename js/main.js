@@ -60,7 +60,7 @@ async function init() {
   mountManualTranslate(document.getElementById('manual-translate-panel'));
   mountSettingsDialog(document.querySelector('#dialog-settings .dialog-body'));
   mountMicPanel(document.getElementById('mic-btn'), document.getElementById('mic-panel'));
-  mountSubtitleWindowButton(document.getElementById('subwin-btn'));
+  document.querySelectorAll('.subwin-btn').forEach(mountSubtitleWindowButton);
   mountSecondWindowButton(document.getElementById('second-window-btn'));
 
   /* New DOM was just injected — re-apply translations and hook up bindings. */

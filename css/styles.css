@@ -507,6 +507,11 @@
        height grip, which sits on the card's edge above the labels. No
        animation on switching — tabs are flipped dozens of times a day. */
     .settings-head {
+      /* The tabs on the left, the subtitle window button on the right. */
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
       padding: var(--space-3) var(--space-4) 0;
       border-bottom: 1px solid color-mix(in oklab, var(--color-border) 60%, transparent);
     }
