@@ -996,17 +996,17 @@
 
   .select {
     appearance: none;
-    /* macOS pop-up button: paired up/down chevrons on the trailing edge */
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-opacity='0.6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4.5 6.2 8 2.8l3.5 3.4M4.5 9.8 8 13.2l3.5-3.4'/></svg>");
+    /* Standard down chevron on the trailing edge */
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-opacity='0.6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6l4 4 4-4'/></svg>");
     background-repeat: no-repeat;
     background-position: right 8px center;
     background-size: 14px;
     padding-right: 28px;
 
-    /* The chevrons are a data URI, which cannot read a custom property, so
+    /* The chevron is a data URI, which cannot read a custom property, so
        the light theme swaps in a brown copy. */
     :root[data-theme="light"] & {
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%233E2B1F' stroke-opacity='0.6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4.5 6.2 8 2.8l3.5 3.4M4.5 9.8 8 13.2l3.5-3.4'/></svg>");
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%233E2B1F' stroke-opacity='0.6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6l4 4 4-4'/></svg>");
     }
   }
 

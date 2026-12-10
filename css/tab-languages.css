@@ -433,9 +433,9 @@
   }
 
   /* The themes pop-up: the look in use — its three lines' colours, the name
-     of the set it matches (or was last, then "edited") — and the chevrons of
-     a pop-up button. It shows a state, so it is not lit for a theme in use;
-     only while its menu is open. */
+     of the set it matches (or was last, then "edited") — and the down chevron
+     of a dropdown button. It shows a state, so it is not lit for a theme in
+     use; only while its menu is open. */
   .sub-preset-modified {
     font-size: var(--text-xs);
     color: var(--color-text-faint);

@@ -561,7 +561,7 @@ export function mountLanguagesTab(container, appearance) {
             <button type="button" class="btn sub-preset-themes" popovertarget="sub-preset-menu">
               <span class="sub-preset-dots sub-preset-current-dots" aria-hidden="true"></span>
               <span class="sub-preset-current-name"></span>
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
 
             <!-- Saving the look in use to one of the three slots: two clicks, each
