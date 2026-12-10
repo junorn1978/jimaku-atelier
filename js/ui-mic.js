@@ -16,17 +16,22 @@
  * is asked for on load.
  *
  * The panel's first row picks the source: the microphone, or a browser tab's
- * (or an app window's) audio. Not an entry in the device list: picking it puts
- * up the dialog listing every tab and window at once, which is a different
- * kind of act from picking a microphone; and the toolbar button names the
- * source, so the share being on is visible at a glance. While it is on,
- * recognition listens to the tab, and the device list and the level test are
- * disabled; sentence splitting still applies.
+ * (or an app window's) audio. Not an entry in the device list: picking it opens
+ * the tab-audio window (js/audio-input.js says why a window of its own), where
+ * the dialog listing every tab and window is put up — a different kind of act
+ * from picking a microphone; and the toolbar button names the source, so the
+ * share being on is visible at a glance. While it is on, recognition listens
+ * to the tab, and the device list and the level test are disabled; sentence
+ * splitting still applies.
+ *
+ * Nothing in this window names what is shared, tooltips included: it is the
+ * window OBS captures, and a tab's title can be anything (a DM, a mail
+ * subject). The tab-audio window shows the name.
  */
 
 import { settings, subscribe } from './store.js';
 import { t } from './i18n.js';
-import { openLevelMeter, openTabShare, closeTabShare, hasTabShare, getTabShareLabel, onTabShareChange, NoTabAudioError, PAUSE_GATE_DB, PAUSE_DROP_DB } from './audio-input.js';
+import { openLevelMeter, openTabPicker, closeTabShare, hasTabShare, onTabShareChange, PAUSE_GATE_DB, PAUSE_DROP_DB } from './audio-input.js';
 import { isDebugEnabled } from './logger.js';
 
 /* The browser's aliases for "whatever Windows says" — the first option already
@@ -38,8 +43,10 @@ const ALIASES = new Set(['default', 'communications']);
 const LEGACY_TAB_ID = 'tab';
 
 /* What the button's dot reports. Both reset when the device changes: a new
-   device has not been tested, and is not the one that went missing. */
-const status = { missing: false, testTone: '' };
+   device has not been tested, and is not the one that went missing.
+   pickerClosed: the share ended because its window was closed — recognition
+   stopped with it, and the dot says why until the panel is opened. */
+const status = { missing: false, testTone: '', pickerClosed: false };
 let _button = null;
 
 function renderButton() {
@@ -51,12 +58,12 @@ function renderButton() {
   const text = t('settings.source.button').replace('{source}', source);
   const labelEl = _button.querySelector('.mic-btn-label');
   if (labelEl) labelEl.textContent = text;
-  const label = sharing ? tabShareName() : (settings.micDeviceLabel || t('settings.mic.systemDefault'));
-  _button.title = label;
+  const label = sharing ? t('settings.mic.tab.option') : (settings.micDeviceLabel || t('settings.mic.systemDefault'));
+  _button.title = status.pickerClosed ? t('settings.mic.tab.pickerClosed') : label;
   _button.setAttribute('aria-label', `${text}: ${label}`);
   /* Missing outranks a test result: until the device is back, the test says
      nothing about what recognition is actually listening to. */
-  _button.dataset.alert = status.missing ? 'warn' : (status.testTone === 'bad' ? 'bad' : '');
+  _button.dataset.alert = (status.missing || status.pickerClosed) ? 'warn' : (status.testTone === 'bad' ? 'bad' : '');
 }
 
 export function mountMicPanel(button, panel) {
@@ -69,9 +76,19 @@ export function mountMicPanel(button, panel) {
   mountSourceSwitch(panel.querySelector('.mic-source'));
   mountTabShareBadge(document.getElementById('tab-share-badge'));
   /* Greys out the device row and the level test (css/toolbar.css). */
-  const syncSharing = () => { panel.dataset.tabShared = hasTabShare(); renderButton(); };
+  const syncSharing = (active, reason) => {
+    status.pickerClosed = !active && reason === 'picker-closed';
+    panel.dataset.tabShared = hasTabShare();
+    renderButton();
+  };
   onTabShareChange(syncSharing);
-  syncSharing();
+  syncSharing(hasTabShare());
+  /* Opening the panel is reading the dot. */
+  panel.addEventListener('toggle', (e) => {
+    if (e.newState !== 'open' || !status.pickerClosed) return;
+    status.pickerClosed = false;
+    renderButton();
+  });
   subscribe('micDeviceLabel', renderButton);
   subscribe('uiLang', renderButton);
   /* The tooltip is the device name (translated only for "system default"), so
@@ -84,14 +101,12 @@ export function mountMicPanel(button, panel) {
 
 /* ============ source switch (microphone | tab audio) ============ */
 
-const tabShareName = () => getTabShareLabel() || t('settings.mic.tab.option');
-
 /* The panel's first row: microphone or a shared tab's (or window's) audio.
-   Shown only where sharing works. Picking the tab opens the browser's share
-   dialog; picking the microphone ends the share — which, mid-run, stops
-   recognition (speech.js) rather than falling back to the microphone. The
-   tab button's tooltip names what is shared, rebuilt on hover since that can
-   change from the browser's side ("share this tab instead"). */
+   Shown only where sharing works. Picking the tab opens the tab-audio window,
+   where the share is chosen; while sharing it brings that window forward, to
+   pick another tab or stop. Picking the microphone ends the share (and closes
+   that window) — which, mid-run, stops recognition (speech.js) rather than
+   falling back to the microphone. */
 function mountSourceSwitch(row) {
   if (!row || !navigator.mediaDevices?.getDisplayMedia) return;
   const micBtn = row.querySelector('[data-source="mic"]');
@@ -105,29 +120,17 @@ function mountSourceSwitch(row) {
     tabBtn.setAttribute('aria-pressed', String(sharing));
     micBtn.classList.toggle('is-active', !sharing);
     tabBtn.classList.toggle('is-active', sharing);
-    tabBtn.title = sharing
-      ? t('settings.mic.tab.titleOn').replace('{label}', tabShareName())
-      : t('settings.mic.tab.titleOff');
+    tabBtn.title = t(sharing ? 'settings.mic.tab.titleOn' : 'settings.mic.tab.titleOff');
   };
 
-  micBtn.addEventListener('click', () => { if (hasTabShare()) closeTabShare(); });
-  tabBtn.addEventListener('click', async () => {
-    if (hasTabShare()) return;
-    tabBtn.disabled = true;   // no second dialog while this one is open
-    try {
-      await openTabShare();
-    } catch (err) {
-      /* Cancelling the dialog is the user's own call and needs no message;
-         sharing without the audio box ticked looks like it worked, so it does. */
-      if (err instanceof NoTabAudioError) alert(t('settings.mic.tab.noAudio'));
-      else if (err?.name !== 'NotAllowedError' && isDebugEnabled()) console.warn('[mic] tab share failed:', err);
-    } finally {
-      tabBtn.disabled = false;
-    }
+  /* Also closes a tab-audio window left open without a share. */
+  micBtn.addEventListener('click', closeTabShare);
+  /* Synchronous: the pop-up is only allowed straight from the click. */
+  tabBtn.addEventListener('click', () => {
+    if (!openTabPicker()) alert(t('settings.mic.tab.blocked'));
   });
   onTabShareChange(render);
   subscribe('uiLang', render);
-  tabBtn.addEventListener('pointerenter', render);
   render();
 }
 
@@ -136,13 +139,11 @@ function mountSourceSwitch(row) {
 /* The source button is hidden while the panel is collapsed; this read-only
    badge says the share is on in its place (shown
    only then, css/toolbar.css). The tooltip is built on hover, like the mic
-   button's, so it follows a language switch. */
+   button's, so it follows a language switch. It does not name the tab. */
 function mountTabShareBadge(badge) {
   if (!badge) return;
   const render = () => { badge.hidden = !hasTabShare(); };
-  const renderTitle = () => {
-    badge.title = t('toolbar.tabShare.title').replace('{label}', tabShareName());
-  };
+  const renderTitle = () => { badge.title = t('toolbar.tabShare.title'); };
   onTabShareChange(render);
   badge.addEventListener('pointerenter', renderTitle);
   render();

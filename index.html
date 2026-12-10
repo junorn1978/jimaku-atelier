@@ -130,7 +130,8 @@
           <!-- Shown while a tab (or window) is being shared, and only while
                the panel is collapsed (css/toolbar.css): the tab-audio button
                that says so otherwise is hidden with the tabs then. Read-only,
-               like the collapsed readout. The tooltip names what is shared. -->
+               like the collapsed readout. The tooltip does not name what is shared:
+               this window is on stream (js/ui-mic.js). -->
           <span class="tab-share-badge" id="tab-share-badge" hidden>
             <!-- speaker icon -->
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -162,7 +163,8 @@
                    switching the input mid-stream should not be one stray click
                    away. data-alert puts a dot on it. Labelled with the source
                    rather than an icon alone, which read as a mute toggle. The
-                   tooltip names the device or the shared tab. -->
+                   tooltip names the device; never the shared tab, since this
+                   window is on stream (js/ui-mic.js). -->
               <button type="button" class="mic-btn" id="mic-btn" popovertarget="mic-panel">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="9" y="2" width="6" height="12" rx="3"/>

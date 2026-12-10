@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja" class="is-booting" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- The tab-audio window (js/tab-picker-page.js), opened from the audio
+       source panel. Its own window because the browser's share dialog opens
+       over the window that asks for it and lists every tab's title and other
+       windows' thumbnails, and the app window is often captured onto the
+       stream (js/audio-input.js). Opened from the second window it carries
+       ?ch=2: that window's accent and a (2) on the title (js/i18n.js). -->
+  <title data-i18n="tabPicker.title">タブの音声</title>
+  <link rel="icon" type="image/png" href="images/icon.png">
+  <script>
+    if (new URLSearchParams(location.search).get('ch') === '2') document.documentElement.dataset.ch = '2';
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- The UI faces only; this window draws no subtitles. -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@100..900&family=Noto+Sans+TC:wght@100..900&family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/subtitle-core.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/obs-settings.css">
+  <link rel="stylesheet" href="css/tab-picker.css">
+</head>
+<body class="obs-settings-page tab-picker-page">
+
+  <main class="obs-window">
+
+    <header class="obs-window-head">
+      <h1 class="obs-window-title" data-i18n="tabPicker.title">タブの音声</h1>
+    </header>
+
+    <!-- data-state (idle | sharing | error) colours the status line. -->
+    <section class="obs-card tab-picker-card" data-state="idle">
+      <p class="tab-picker-lead" data-i18n="tabPicker.lead"></p>
+      <div class="tab-picker-actions">
+        <!-- Labelled from code: pick, or pick another while sharing. -->
+        <button type="button" class="btn primary" id="tab-picker-pick"></button>
+        <button type="button" class="btn" id="tab-picker-stop" data-i18n="tabPicker.stop" hidden>共有を終了</button>
+      </div>
+      <p class="tab-picker-status" id="tab-picker-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <ul class="tab-picker-notes">
+      <li data-i18n="tabPicker.note.obs"></li>
+      <li data-i18n="tabPicker.note.audio"></li>
+      <li data-i18n="tabPicker.note.keep"></li>
+    </ul>
+
+  </main>
+
+  <script type="module" src="js/tab-picker-page.js"></script>
+</body>
+</html>

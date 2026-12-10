@@ -27,6 +27,7 @@ import { initLayoutToggles } from './ui-layout.js';
 import { initSettingsTabs } from './ui-tabs.js';
 import { initTour } from './tour.js';
 import { mountMicPanel } from './ui-mic.js';
+import { installTabShareHooks } from './audio-input.js';
 import { mountSecondWindowButton } from './second-window.js';
 import { isMobile } from './env.js';
 
@@ -59,6 +60,8 @@ async function init() {
   mountObsTab(document.getElementById('tab-obs'));
   mountManualTranslate(document.getElementById('manual-translate-panel'));
   mountSettingsDialog(document.querySelector('#dialog-settings .dialog-body'));
+  /* What the tab-audio window (tab-picker.html) hands its share to. */
+  installTabShareHooks();
   mountMicPanel(document.getElementById('mic-btn'), document.getElementById('mic-panel'));
   document.querySelectorAll('.subwin-btn').forEach(mountSubtitleWindowButton);
   mountSecondWindowButton(document.getElementById('second-window-btn'));

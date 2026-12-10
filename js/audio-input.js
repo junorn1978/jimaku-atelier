@@ -11,6 +11,7 @@
  */
 
 import { isEdge } from './env.js';
+import { CHANNEL, perChannel } from './channel.js';
 
 const WORKLET_URL = new URL('./audio-worklet.js', import.meta.url);
 
@@ -33,14 +34,44 @@ export class NoTabAudioError extends Error {
    picker each time, and brings no audio unless its "share tab audio" box is
    ticked. Hence the share is opened by a button of its own rather than by
    start, kept here across runs, and each run takes a clone and stops only
-   that, so stop / start does not ask again. */
+   that, so stop / start does not ask again.
+
+   The picker is asked for from a small window of its own (tab-picker.html,
+   js/tab-picker-page.js), never from this one. The browser draws it over the
+   window that asked, and it lists every tab's title and thumbnails of other
+   windows; this window is often captured onto the stream (OBS window capture),
+   so asking here put all of that on air. The same goes for the "sharing…" bar
+   the browser keeps on the asking window, which also pushed the page down
+   under OBS's crop. The small window hands the stream over directly — same
+   origin, so its objects work here; postMessage cannot transfer a track
+   (DataCloneError). The capture belongs to the window that asked: closing it
+   ends the share, so it stays open (minimised is fine) while sharing, and is
+   closed from here when the share ends here. */
 /** @type {MediaStream|null} the tab being shared, audio only */
 let tabShare = null;
 const tabShareListeners = new Set();
 
-function setTabShare(stream) {
+/** Names the picker window calls on its opener (js/tab-picker-page.js). */
+export const ACCEPT_HOOK = 'rtlAcceptTabShare';
+export const CLOSE_HOOK  = 'rtlCloseTabShare';
+/** Called by the picker window as it goes while still sharing, so the share
+    ending is put down to the window closing. Its track ends around then too,
+    sometimes before the window reads as closed, so closed cannot tell. */
+export const GONE_HOOK   = 'rtlTabPickerGone';
+/** Set on the picker window before closing it from here, so it does not ask
+    "leave this page?" about a close the user did not make. */
+export const CLOSING_FLAG = 'rtlClosingFromOpener';
+
+/* One picker per app window: the second window's has a name of its own. */
+const PICKER_NAME = perChannel('rtl-tab-picker');
+/** @type {Window|null} */
+let pickerWindow = null;
+/* Set by the picker window as it closes (GONE_HOOK); read when the share ends. */
+let pickerGone = false;
+
+function setTabShare(stream, reason) {
   tabShare = stream;
-  for (const fn of tabShareListeners) fn(!!stream);
+  for (const fn of tabShareListeners) fn(!!stream, reason);
 }
 
 /** Whether a tab is being shared and still live. */
@@ -48,45 +79,94 @@ export function hasTabShare() {
   return !!tabShare && tabShare.getAudioTracks().some(t => t.readyState === 'live');
 }
 
-/** What the shared tab (or window) is called, for showing which one it is. */
-export function getTabShareLabel() {
-  return tabShare?.getAudioTracks()[0]?.label || '';
-}
-
-/** Calls fn(active) whenever a share starts or ends — the button, the
-    browser's "stop sharing", the tab closing. Returns the unsubscribe. */
+/** Calls fn(active, reason) whenever a share starts or ends — the button,
+    the browser's "stop sharing", the tab closing, the picker window closing.
+    reason is 'picker-closed' when the share ended because that window was
+    closed. Returns the unsubscribe. */
 export function onTabShareChange(fn) {
   tabShareListeners.add(fn);
   return () => tabShareListeners.delete(fn);
 }
 
 /**
- * Puts up the browser's share dialog — has to be called from a click. An
- * existing share is kept rather than asked for again. Cancelling rejects with
- * NotAllowedError; a tab shared without its audio with NoTabAudioError.
+ * Opens the picker window, or brings it forward when it is open already (not
+ * reloaded: that would end its share). Has to be called from a click, with no
+ * await before it. Returns false when the browser blocked the pop-up.
  */
-export async function openTabShare() {
-  if (hasTabShare()) return;
-  const track = (await openTabStream()).getAudioTracks()[0];
-  const current = new MediaStream([track]);
-  /* stop() does not fire ended, so this only hears the user ending it (the
-     browser's "stop sharing", the tab closing). */
-  track.addEventListener('ended', () => { if (tabShare === current) setTabShare(null); });
-  setTabShare(current);
+export function openTabPicker() {
+  if (pickerWindow && !pickerWindow.closed) {
+    pickerWindow.focus();
+    return true;
+  }
+  const url = new URL('tab-picker.html', location.href);
+  if (CHANNEL === 2) url.searchParams.set('ch', '2');
+  /* Sized past the browser's share dialog (about 700×560), which is cut off
+     in a smaller window. Asked for with no URL first, as the OBS window is:
+     one already open is handed back as it is. */
+  const win = window.open('', PICKER_NAME, 'popup,width=760,height=660');
+  if (!win) return false;
+  if (win.location.href === 'about:blank') win.location.href = url.href;
+  win.focus();
+  pickerWindow = win;
+  return true;
 }
 
-/* Ends the share. The capture lives while any track on it does, so it is
-   gone once a running recognition, told through onTabShareChange, has
-   stopped its clone too. */
+/* Called by the picker window (window[ACCEPT_HOOK]) with what it was shared.
+   A share already running is replaced only once the new one is in hand, so
+   picking again and cancelling leaves the old one as it was. */
+function acceptTabShare(stream) {
+  const track = stream?.getAudioTracks()[0];
+  if (!track) throw new NoTabAudioError();
+  const previous = tabShare;
+  const current = new MediaStream([track]);
+  /* stop() does not fire ended, so this only hears the user ending it: the
+     browser's "stop sharing", the tab closing, the picker window closing. */
+  track.addEventListener('ended', () => {
+    if (tabShare !== current) return;
+    setTabShare(null, (pickerGone || pickerWindow?.closed) ? 'picker-closed' : 'ended');
+  });
+  pickerGone = false;
+  setTabShare(current);
+  previous?.getTracks().forEach(t => t.stop());
+}
+
+/* Ends the share, and closes the picker window with it. The capture lives
+   while any track on it does, so it is gone once a running recognition, told
+   through onTabShareChange, has stopped its clone too. */
 export function closeTabShare() {
+  closePicker();
   if (!tabShare) return;
   tabShare.getTracks().forEach(t => t.stop());
   setTabShare(null);
 }
 
-/* Video is required to ask for at all; it is stopped as soon as it arrives,
-   which leaves the audio running. The tab keeps playing to the speakers. */
-async function openTabStream() {
+function closePicker() {
+  if (pickerWindow && !pickerWindow.closed) {
+    try { pickerWindow[CLOSING_FLAG] = true; } catch { /* navigated away: nothing to ask then */ }
+    pickerWindow.close();
+  }
+  pickerWindow = null;
+}
+
+/** Called once by the app window: the entry points the picker window calls. */
+export function installTabShareHooks() {
+  window[ACCEPT_HOOK] = acceptTabShare;
+  window[CLOSE_HOOK]  = closeTabShare;
+  window[GONE_HOOK]   = () => { pickerGone = true; };
+  /* The share goes with this page; a picker left open would have nothing to
+     hand its audio to. */
+  window.addEventListener('pagehide', closePicker);
+}
+
+/**
+ * Puts up the browser's share dialog and returns the audio alone. Has to be
+ * called from a click, and in the picker window (see above) — the dialog
+ * opens over the window that calls it. Cancelling rejects with
+ * NotAllowedError; a tab shared without its audio with NoTabAudioError.
+ * Video is required to ask for at all; it is stopped as soon as it arrives,
+ * which leaves the audio running. The tab keeps playing to the speakers.
+ */
+export async function captureTabAudio() {
   const controller = typeof CaptureController === 'function' ? new CaptureController() : undefined;
   const stream = await navigator.mediaDevices.getDisplayMedia({
     video: true,
@@ -111,11 +191,12 @@ async function openTabStream() {
      are what the user is looking at. Has to be called right after resolving. */
   try { controller?.setFocusBehavior('no-focus-change'); } catch { /* surface type without focus */ }
   stream.getVideoTracks().forEach(t => t.stop());
-  if (!stream.getAudioTracks().length) {
+  const track = stream.getAudioTracks()[0];
+  if (!track) {
     stream.getTracks().forEach(t => t.stop());
     throw new NoTabAudioError();
   }
-  return stream;
+  return new MediaStream([track]);
 }
 
 /* The picked device, or the default one when it is gone (fellBack) — falling

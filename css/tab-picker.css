@@ -1,0 +1,48 @@
+/* =========================================
+   字幕アトリエ — tab-audio window
+
+   tab-picker.html / js/tab-picker-page.js: where a tab's audio is shared
+   from, so the browser's share dialog opens here rather than over the app
+   window OBS captures. Built on the OBS window's page and card
+   (css/obs-settings.css); like it, stays inside @layer components.
+   ========================================= */
+
+@layer components {
+  .tab-picker-lead {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: var(--text-md);
+    line-height: 1.6;
+  }
+
+  .tab-picker-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+  }
+
+  /* What is shared, or what went wrong. Empty while idle; it keeps its line
+     so the card does not jump when a message arrives. */
+  .tab-picker-status {
+    min-height: 1.6em;
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: 1.6;
+    color: var(--color-text-dim);
+    overflow-wrap: anywhere;
+
+    .tab-picker-card[data-state="sharing"] & { color: var(--color-success); }
+    .tab-picker-card[data-state="error"] &   { color: var(--color-danger-text); }
+  }
+
+  .tab-picker-notes {
+    margin: 0;
+    padding: 0 var(--space-2) 0 var(--space-5);
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--color-text-dim);
+  }
+}
