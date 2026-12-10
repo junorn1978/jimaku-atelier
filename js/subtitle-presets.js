@@ -292,33 +292,31 @@ const dotsHtml = (preset) => LINES.map(([, slot]) =>
   `<i style="--d-color:${preset[slot].color};--d-stroke:${preset[slot].stroke};--d-rim:${preset[slot].rim ?? ''}"></i>`).join('');
 
 /**
- * Wire the Appearance tab's preset row (markup in js/ui-languages.js).
- * - The themes button shows the look in use: its three lines' colours and the
- *   name of the set it matches — or of the set it was last, marked "edited",
- *   once a colour has been changed by hand. It opens the menu: every built-in
- *   set for the outline in use, then the user's three slots. Picking one
+ * Wire the Appearance tab's preset controls (markup in js/ui-languages.js):
+ * the buttons in the matrix's last column and the notice on the heading line
+ * above them, both found under `root` (the appearance card).
+ * - The themes button opens the menu: every built-in set for the outline in
+ *   use, then the user's three slots, the set the look matches marked. Once a
+ *   colour has been changed by hand, the heading line says "edited". Picking one
  *   applies it and offers undo for a few seconds: applying replaces colours
  *   that may have just been tuned, and a confirmation would be asked every
  *   time for the one time it matters.
  * - The save button opens the three slots, each showing what it holds and
  *   whether picking it overwrites; picking one stores the look in use there.
  *   Lit while the look matches no set, i.e. is saved nowhere.
- * Nothing on the row itself applies a set in one click: the default set's
+ * Nothing among them applies a set in one click: the default set's
  * chip that used to sit there was one stray click from losing a look.
  */
-export function wireSubtitlePresets(row) {
-  if (!row) return;
-  const themesBtn  = row.querySelector('.sub-preset-themes');
-  const curDots    = themesBtn.querySelector('.sub-preset-current-dots');
-  const curName    = themesBtn.querySelector('.sub-preset-current-name');
-  const modified   = row.querySelector('.sub-preset-modified');
-  const menu       = row.querySelector('.sub-preset-menu');
+export function wireSubtitlePresets(root) {
+  if (!root) return;
+  const modified   = root.querySelector('.sub-preset-modified');
+  const menu       = root.querySelector('.sub-preset-menu');
   const grid       = menu.querySelector('.sub-preset-grid');
   const mine       = menu.querySelector('.sub-preset-mine');
-  const saveBtn    = row.querySelector('.sub-preset-save-btn');
-  const saveMenu   = row.querySelector('.sub-preset-save-menu');
+  const saveBtn    = root.querySelector('.sub-preset-save-btn');
+  const saveMenu   = root.querySelector('.sub-preset-save-menu');
   const saveList   = saveMenu.querySelector('.sub-preset-save-list');
-  const notice     = row.querySelector('.sub-preset-notice');
+  const notice     = root.querySelector('.sub-preset-notice');
   const noticeText = notice.querySelector('.sub-preset-notice-text');
   const undoBtn    = notice.querySelector('.sub-preset-undo');
 
@@ -380,8 +378,8 @@ export function wireSubtitlePresets(row) {
 
   const items = [...builtIns, ...slots];
 
-  /* The set the look was in last, so an edited look can say what it was
-     edited from. Starts as whatever the look matches on load, if anything. */
+  /* The set the look was in last: "edited" shows only for a look that was
+     a set once. Starts as whatever the look matches on load, if anything. */
   let lastMatched = null;
 
   const sync = () => {
@@ -393,9 +391,6 @@ export function wireSubtitlePresets(row) {
       if (on && !match) match = item.dataset.preset;
     }
     if (match) lastMatched = match;
-    curDots.innerHTML = dotsHtml(currentPreset());
-    const shown = match ?? lastMatched;
-    curName.textContent = shown ? presetName(shown) : t('style.preset.customLook');
     modified.hidden = !!match || !lastMatched;
     saveBtn.classList.toggle('is-unsaved', !match);
   };

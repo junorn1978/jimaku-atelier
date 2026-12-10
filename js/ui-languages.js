@@ -538,203 +538,41 @@ export function mountLanguagesTab(container, appearance) {
       <section class="appearance-group" aria-labelledby="appearance-lines-title">
         <div class="appearance-head">
           <h3 class="group-title" id="appearance-lines-title">${ICON_PALETTE}<span data-i18n="style.lines">各行の見た目</span></h3>
-          <!-- The colour presets (js/subtitle-presets.js), on the card's heading
-               line, above the lines: a look is picked as a whole before its lines
-               are fine-tuned below. On that line rather than a row of its own,
-               so the three lines fit the panel's height without a scrollbar. Nothing on the
-               row applies a set in one click — a stray click used to throw away
-               colours just tuned. The row shows the look in use (the themes
-               pop-up: its colours and name, "edited" once it matches no set);
-               applying goes through the menu, and is undoable for a moment;
-               saving to マイテーマ is its own button. -->
-          <section class="sub-preset-row" aria-labelledby="sub-preset-label">
-            <!-- After a set is applied from the menu: what was applied, and the way
-                 back to the colours it replaced, for a few seconds. Placed before the
-                 label so appearing expands into the gap on the left instead of shifting
-                 the right-aligned controls. -->
-            <p class="sub-preset-notice" role="status" aria-live="polite" hidden>
-              <span class="sub-preset-notice-text"></span>
-              <button type="button" class="link-btn sub-preset-undo" data-i18n="style.preset.undo">元に戻す</button>
-            </p>
-            <span class="sub-preset-modified" data-i18n="style.preset.modified" hidden>変更あり</span>
-            <span class="lang-field-label" id="sub-preset-label" data-i18n="style.preset">配色</span>
-            <button type="button" class="btn sub-preset-themes" popovertarget="sub-preset-menu">
-              <span class="sub-preset-dots sub-preset-current-dots" aria-hidden="true"></span>
-              <span class="sub-preset-current-name"></span>
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-
-            <!-- Saving the look in use to one of the three slots: two clicks, each
-                 slot showing what it holds so an overwrite is seen before it is
-                 made. Lit while the look is unsaved (matches no set). -->
-            <button type="button" class="sub-preset-save-btn" popovertarget="sub-preset-save-menu">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-              <span data-i18n="style.preset.saveTo">マイテーマに保存</span>
-            </button>
-            <div class="sub-preset-save-menu" id="sub-preset-save-menu" popover
-                 data-i18n-aria-label="style.preset.saveTo" aria-label="マイテーマに保存">
-              <span class="sub-preset-head" data-i18n="style.preset.saveTo.head">保存先（いまの配色で上書き）</span>
-              <div class="sub-preset-save-list"></div>
-            </div>
-
-            <div class="sub-preset-menu" id="sub-preset-menu" popover
-                 data-i18n-aria-label="style.preset.title" aria-label="字幕の配色">
-              <!-- The outline setting itself, and the switch between the two lists
-                   of sets below (js/subtitle-presets.js). The rim width that sat
-                   beside it is each line's own now, in the matrix. -->
-              <div class="sub-outline-bar">
-                <div class="seg-switch sub-outline-switch" role="group"
-                     data-i18n-aria-label="style.outline" aria-label="縁取りの種類">
-                  <label><input type="radio" name="subOutline" value="stroke" data-bind="subOutline"><span data-i18n="style.outline.stroke">縁取り</span></label>
-                  <label><input type="radio" name="subOutline" value="bubble" data-bind="subOutline"><span data-i18n="style.outline.bubble">バブル</span></label>
-                  <label><input type="radio" name="subOutline" value="gooey" data-bind="subOutline"><span data-i18n="style.outline.gooey">もこもこ</span></label>
-                </div>
-              </div>
-              <span class="sub-preset-head" data-i18n="style.preset.title">字幕の配色</span>
-              <div class="sub-preset-grid"></div>
-              <span class="sub-preset-head" data-i18n="style.preset.custom.menuHead">マイテーマ</span>
-              <div class="sub-preset-mine"></div>
-            </div>
-
-            <!-- The layout menu: the source line's switch and settings, and the
-                 two that act on the whole display (alignment, chroma-key
-                 background), behind a button beside the themes rather than as a
-                 standing card beside the matrix: they are set once and judged by
-                 looking, and the card took the width the matrix needs. Same
-                 button, same menu dress as the themes, so the row has one way of
-                 opening things. Named for the layout — whether the source shows,
-                 its lines, alignment, background — rather than for the source
-                 line, since more layout settings will join it; the brackets and
-                 pictures, which are looks, may move to the themes later. -->
-            <button type="button" class="btn sub-source-btn" popovertarget="sub-source-menu">
-              <span data-i18n="style.displayMenu">レイアウト</span>
-              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
-            </button>
-            <div class="sub-source-menu lang-extras" id="sub-source-menu" popover
-                 data-i18n-aria-label="style.displayMenu" aria-label="レイアウト">
-            <!-- Two groups, because the four settings are two kinds of thing: the
-                 first pair only touches the source line, the second pair the whole
-                 display. Laid out as four identical rows they read as one list of
-                 unrelated odds and ends.
-                 The source group is headed once, so its row labels drop the
-                 repeated "source" word. Whether the line shows is the switch in
-                 the matrix's line column (whether a line shows belongs with the
-                 line, not with how it is laid out); the heading says where that went.
-                 The rows under it dim while the line is hidden (CSS :has()) but
-                 stay editable, so they can be set up before the line is turned on.
-                 A two-state picker rather than a bare toggle: it names both states
-                 instead of leaving one implied. -->
-            <div class="lang-extras-group lang-extras-source">
-            <div class="lang-extras-heading">
-              <span data-i18n="style.sourceGroup">原文</span>
-              <span class="lang-extras-hint" data-i18n="style.showSource.where">表示・非表示は「各行の見た目」の「原文を表示」で</span>
-            </div>
-            <span class="lang-extras-label" data-i18n="style.sourceLines">行数</span>
-            <div class="seg-switch" role="group">
-              <label><input type="radio" name="subSourceSingleLine" value="false" data-bind="subSourceSingleLine"><span data-i18n="style.sourceLines.all">制限なし</span></label>
-              <label><input type="radio" name="subSourceSingleLine" value="true" data-bind="subSourceSingleLine"><span data-i18n="style.sourceLines.one">1行</span></label>
-            </div>
-
-            <!-- The line's two sides (js/ui-deco.js): a button per side, each
-                 opening that side's symbol and its corner picture
-                 (js/subtitle-deco.js) with the picture's switch, angle, size
-                 and effect. -->
-            ${decoControlsHtml()}
-            </div>
-
-            <!-- The whole-display pair shares one row: both controls are short, so
-                 stretching each across its own row only padded them with air. -->
-            <div class="lang-extras-group lang-extras-display">
-            <div class="lang-extras-pair">
-            <span class="lang-extras-label" data-i18n="style.align">横位置</span>
-            <div class="seg-switch seg-switch-icons style-align-control" role="group">
-              <label>
-                <input type="radio" name="subAlign" value="left" data-bind="subAlign">
-                <span data-i18n-title="style.align.left" title="左">
-                  <svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                    <line x1="2" y1="3.5"  x2="10" y2="3.5"/>
-                    <line x1="2" y1="7"    x2="12" y2="7"/>
-                    <line x1="2" y1="10.5" x2="8"  y2="10.5"/>
-                  </svg>
-                </span>
-              </label>
-              <label>
-                <input type="radio" name="subAlign" value="center" data-bind="subAlign">
-                <span data-i18n-title="style.align.center" title="中">
-                  <svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                    <line x1="3" y1="3.5"  x2="11" y2="3.5"/>
-                    <line x1="1" y1="7"    x2="13" y2="7"/>
-                    <line x1="4" y1="10.5" x2="10" y2="10.5"/>
-                  </svg>
-                </span>
-              </label>
-              <label>
-                <input type="radio" name="subAlign" value="right" data-bind="subAlign">
-                <span data-i18n-title="style.align.right" title="右">
-                  <svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                    <line x1="4" y1="3.5"  x2="12" y2="3.5"/>
-                    <line x1="2" y1="7"    x2="12" y2="7"/>
-                    <line x1="6" y1="10.5" x2="12" y2="10.5"/>
-                  </svg>
-                </span>
-              </label>
-            </div>
-            </div>
-
-            <!-- Opened from a plain button rather than a filled swatch: the swatch
-                 would be painted in exactly the chroma-key colour, so capturing the
-                 window with a key filter punches a hole straight through the
-                 control. The hex label carries the value instead — text survives the
-                 key. js/color-picker.js recognises .color-trigger-text and skips
-                 the swatch it paints on every other trigger for the same reason.
-                 The quick colours here are the three that make sense as a key
-                 (green / blue / magenta) plus black and white — a different list
-                 from the text colours, which is why each input names its own. -->
-            <div class="lang-extras-pair">
-            <span class="lang-extras-label" data-i18n="style.bg">背景色</span>
-            <span class="color-pick">
-              <input type="color" class="visually-hidden" data-bind="subBg" list="palette-bg">
-              <button type="button" class="btn color-trigger-text" data-color-trigger>
-                <output class="color-value"></output>
-              </button>
-            </span>
-            </div>
-
-            <!-- The space between the three lines, on a row of its own under the
-                 pair: a slider wants more width than half the row. Same slider
-                 and readout as the matrix's. -->
-            <div class="lang-extras-pair lang-extras-gap">
-            <span class="lang-extras-label" data-i18n="style.lineGap">行の間隔</span>
-            <div class="slider-group">
-              <input type="range" min="0" max="40" data-bind="subLineGap"
-                     data-i18n-aria-label="style.lineGap" aria-label="行の間隔">
-              <output class="slider-value"></output>
-            </div>
-            </div>
-            </div>
-            </div>
-          </section>
-        </div>
-        <div class="group-card">
-      <div class="lang-matrix">
-        <div class="lang-matrix-head">
-          <!-- The line column is headed like the colour and size groups, and
-               its second tier holds whether the source line shows
-               (subShowSource): a switch rather than an eye on the source row,
-               which indented all three names past the eye and put them out of
-               line with the Languages tab's. Off, the source row dims but
-               stays editable. -->
-          <span class="matrix-group line-col" data-i18n="style.col.line">字幕の行</span>
-          <span class="matrix-group" data-i18n="style.group.color">色</span>
-          <span class="matrix-group size-col" data-i18n="style.group.size">サイズ・太さ</span>
-
-          <label class="matrix-show-source">
+          <!-- Whether the source line shows (subShowSource), beside the card's
+               title: it decides whether one of the lines below is drawn at
+               all, so it heads them rather than sitting in a column of its
+               own. -->
+          <label class="show-source-switch">
             <span data-i18n="style.showSource">原文を表示</span>
             <span class="toggle toggle-compact">
               <input type="checkbox" id="lang-show-source" data-bind="subShowSource">
               <span class="toggle-track"><span class="toggle-thumb"></span></span>
             </span>
           </label>
+          <!-- What the theme buttons just did, on the heading line above them:
+               after an apply, what was applied and the way back to the colours
+               it replaced, for a few seconds; "edited" once the look matches no
+               set. Right-aligned, so it sits over the buttons' column. -->
+          <div class="sub-preset-status">
+            <p class="sub-preset-notice" role="status" aria-live="polite" hidden>
+              <span class="sub-preset-notice-text"></span>
+              <button type="button" class="link-btn sub-preset-undo" data-i18n="style.preset.undo">元に戻す</button>
+            </p>
+            <span class="sub-preset-modified" data-i18n="style.preset.modified" hidden>変更あり</span>
+          </div>
+        </div>
+        <div class="group-card">
+      <div class="lang-matrix">
+        <div class="lang-matrix-head">
+          <!-- The line column is headed like the colour and size groups; its
+               second tier is empty (the source line's switch is on the card's
+               heading line). -->
+          <span class="matrix-group line-col" data-i18n="style.col.line">字幕の行</span>
+          <span class="matrix-group" data-i18n="style.group.color">色</span>
+          <span class="matrix-group size-col" data-i18n="style.group.size">サイズ・太さ</span>
+          <!-- The last column's: one tier only, the buttons under it say the rest. -->
+          <span class="matrix-group side-col" id="sub-preset-label" data-i18n="style.group.side">配色・レイアウト</span>
+
           <span data-i18n="style.col.text">文字</span>
           <!-- Under a cloud outline (js/subtitle-cloud.js) the outline is the
                cloud: the headers say which. -->
@@ -787,6 +625,177 @@ export function mountLanguagesTab(container, appearance) {
             <span data-i18n="style.lineUnused">翻訳しない設定です。</span>
           </p>
         </div>
+
+        <!-- The colour presets (js/subtitle-presets.js) and the layout menu, as
+             the matrix's last column: one button per line row, so they line up
+             with the lines and take the width the gaps between the groups used
+             to, instead of a place on the heading line. A look is picked as a
+             whole here and its lines fine-tuned to the left. Nothing applies a
+             set in one click — a stray click used to throw away colours just
+             tuned. The themes pop-up shows the look in use (its colours and
+             name); applying goes through its menu and is undoable for a moment
+             (the notice on the heading line); saving to マイテーマ is its own
+             button. A subgrid, so each button takes its line row's height. -->
+        <section class="sub-preset-row" aria-labelledby="sub-preset-label">
+          <!-- The layout menu: the source line's switch and settings, and the
+               two that act on the whole display (alignment, chroma-key
+               background), behind a button at the top of the column rather than as a
+               standing card beside the matrix: they are set once and judged by
+               looking, and the card took the width the matrix needs. Same
+               button, same menu dress as the themes, so the row has one way of
+               opening things. Named for the layout — whether the source shows,
+               its lines, alignment, background — rather than for the source
+               line, since more layout settings will join it; the brackets and
+               pictures, which are looks, may move to the themes later. -->
+          <button type="button" class="btn sub-source-btn" popovertarget="sub-source-menu">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/></svg>
+            <span data-i18n="style.displayMenu">レイアウト</span>
+          </button>
+          <div class="sub-source-menu lang-extras" id="sub-source-menu" popover
+               data-i18n-aria-label="style.displayMenu" aria-label="レイアウト">
+          <!-- Two groups, because the four settings are two kinds of thing: the
+               first pair only touches the source line, the second pair the whole
+               display. Laid out as four identical rows they read as one list of
+               unrelated odds and ends.
+               The source group is headed once, so its row labels drop the
+               repeated "source" word. Whether the line shows is the switch in
+               the matrix's line column (whether a line shows belongs with the
+               line, not with how it is laid out); the heading says where that went.
+               The rows under it dim while the line is hidden (CSS :has()) but
+               stay editable, so they can be set up before the line is turned on.
+               A two-state picker rather than a bare toggle: it names both states
+               instead of leaving one implied. -->
+          <div class="lang-extras-group lang-extras-source">
+          <div class="lang-extras-heading">
+            <span data-i18n="style.sourceGroup">原文</span>
+            <span class="lang-extras-hint" data-i18n="style.showSource.where">表示・非表示は「各行の見た目」の「原文を表示」で</span>
+          </div>
+          <span class="lang-extras-label" data-i18n="style.sourceLines">行数</span>
+          <div class="seg-switch" role="group">
+            <label><input type="radio" name="subSourceSingleLine" value="false" data-bind="subSourceSingleLine"><span data-i18n="style.sourceLines.all">制限なし</span></label>
+            <label><input type="radio" name="subSourceSingleLine" value="true" data-bind="subSourceSingleLine"><span data-i18n="style.sourceLines.one">1行</span></label>
+          </div>
+
+          <!-- The line's two sides (js/ui-deco.js): a button per side, each
+               opening that side's symbol and its corner picture
+               (js/subtitle-deco.js) with the picture's switch, angle, size
+               and effect. -->
+          ${decoControlsHtml()}
+          </div>
+
+          <!-- The whole-display pair shares one row: both controls are short, so
+               stretching each across its own row only padded them with air. -->
+          <div class="lang-extras-group lang-extras-display">
+          <div class="lang-extras-pair">
+          <span class="lang-extras-label" data-i18n="style.align">横位置</span>
+          <div class="seg-switch seg-switch-icons style-align-control" role="group">
+            <label>
+              <input type="radio" name="subAlign" value="left" data-bind="subAlign">
+              <span data-i18n-title="style.align.left" title="左">
+                <svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <line x1="2" y1="3.5"  x2="10" y2="3.5"/>
+                  <line x1="2" y1="7"    x2="12" y2="7"/>
+                  <line x1="2" y1="10.5" x2="8"  y2="10.5"/>
+                </svg>
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="subAlign" value="center" data-bind="subAlign">
+              <span data-i18n-title="style.align.center" title="中">
+                <svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <line x1="3" y1="3.5"  x2="11" y2="3.5"/>
+                  <line x1="1" y1="7"    x2="13" y2="7"/>
+                  <line x1="4" y1="10.5" x2="10" y2="10.5"/>
+                </svg>
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="subAlign" value="right" data-bind="subAlign">
+              <span data-i18n-title="style.align.right" title="右">
+                <svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <line x1="4" y1="3.5"  x2="12" y2="3.5"/>
+                  <line x1="2" y1="7"    x2="12" y2="7"/>
+                  <line x1="6" y1="10.5" x2="12" y2="10.5"/>
+                </svg>
+              </span>
+            </label>
+          </div>
+          </div>
+
+          <!-- Opened from a plain button rather than a filled swatch: the swatch
+               would be painted in exactly the chroma-key colour, so capturing the
+               window with a key filter punches a hole straight through the
+               control. The hex label carries the value instead — text survives the
+               key. js/color-picker.js recognises .color-trigger-text and skips
+               the swatch it paints on every other trigger for the same reason.
+               The quick colours here are the three that make sense as a key
+               (green / blue / magenta) plus black and white — a different list
+               from the text colours, which is why each input names its own. -->
+          <div class="lang-extras-pair">
+          <span class="lang-extras-label" data-i18n="style.bg">背景色</span>
+          <span class="color-pick">
+            <input type="color" class="visually-hidden" data-bind="subBg" list="palette-bg">
+            <button type="button" class="btn color-trigger-text" data-color-trigger>
+              <output class="color-value"></output>
+            </button>
+          </span>
+          </div>
+
+          <!-- The space between the three lines, on a row of its own under the
+               pair: a slider wants more width than half the row. Same slider
+               and readout as the matrix's. -->
+          <div class="lang-extras-pair lang-extras-gap">
+          <span class="lang-extras-label" data-i18n="style.lineGap">行の間隔</span>
+          <div class="slider-group">
+            <input type="range" min="0" max="40" data-bind="subLineGap"
+                   data-i18n-aria-label="style.lineGap" aria-label="行の間隔">
+            <output class="slider-value"></output>
+          </div>
+          </div>
+          </div>
+          </div>
+
+          <!-- The themes menu: every built-in set for the outline in use, then
+               the user's three slots. Named for what it opens rather than for
+               the look in use: the preview above shows the look, and a name
+               that changed with every pick made the column's buttons uneven.
+               Its menu follows it, for the open state's :has(+ menu). -->
+          <button type="button" class="btn sub-preset-themes" popovertarget="sub-preset-menu">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17a4 4 0 0 1-8 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2Z"/><path d="M16.7 13H19a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7"/><path d="M7 17h.01"/><path d="m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8"/></svg>
+            <span data-i18n="style.preset.themes">テーマ</span>
+          </button>
+          <div class="sub-preset-menu" id="sub-preset-menu" popover
+               data-i18n-aria-label="style.preset.title" aria-label="字幕の配色">
+            <!-- The outline setting itself, and the switch between the two lists
+                 of sets below (js/subtitle-presets.js). The rim width that sat
+                 beside it is each line's own now, in the matrix. -->
+            <div class="sub-outline-bar">
+              <div class="seg-switch sub-outline-switch" role="group"
+                   data-i18n-aria-label="style.outline" aria-label="縁取りの種類">
+                <label><input type="radio" name="subOutline" value="stroke" data-bind="subOutline"><span data-i18n="style.outline.stroke">縁取り</span></label>
+                <label><input type="radio" name="subOutline" value="bubble" data-bind="subOutline"><span data-i18n="style.outline.bubble">バブル</span></label>
+                <label><input type="radio" name="subOutline" value="gooey" data-bind="subOutline"><span data-i18n="style.outline.gooey">もこもこ</span></label>
+              </div>
+            </div>
+            <span class="sub-preset-head" data-i18n="style.preset.title">字幕の配色</span>
+            <div class="sub-preset-grid"></div>
+            <span class="sub-preset-head" data-i18n="style.preset.custom.menuHead">マイテーマ</span>
+            <div class="sub-preset-mine"></div>
+          </div>
+
+          <!-- Saving the look in use to one of the three slots: two clicks, each
+               slot showing what it holds so an overwrite is seen before it is
+               made. Lit while the look is unsaved (matches no set). -->
+          <button type="button" class="sub-preset-save-btn" popovertarget="sub-preset-save-menu">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span data-i18n="style.preset.saveTo">マイテーマに保存</span>
+          </button>
+          <div class="sub-preset-save-menu" id="sub-preset-save-menu" popover
+               data-i18n-aria-label="style.preset.saveTo" aria-label="マイテーマに保存">
+            <span class="sub-preset-head" data-i18n="style.preset.saveTo.head">保存先（いまの配色で上書き）</span>
+            <div class="sub-preset-save-list"></div>
+          </div>
+        </section>
       </div>
         </div>
       </section>
@@ -805,10 +814,11 @@ export function mountLanguagesTab(container, appearance) {
   wireExampleButtons(container);
   wireSecretInputs(container);
   if (appearance) {
-    wireSubtitlePresets(appearance.querySelector('.sub-preset-row'));
+    wireSubtitlePresets(appearance.querySelector('.appearance-group'));
     wireDeco(appearance);
     wireLinks(appearance);
     wireLineState(appearance);
+    wireSourceGroup(appearance);
   }
   setupAdvanced(container);
   setupOfflinePack(container);
@@ -818,6 +828,20 @@ export function mountLanguagesTab(container, appearance) {
   const aiOptions = setupAiOptions(container);
   setupPlamoEngine(container, aiOptions);
   dropRetiredHymtCache();
+}
+
+/* The layout menu's source group (line count, the two sides) does nothing
+   while the source line is hidden, so it is dimmed (CSS) and made inert —
+   not clickable, not focusable — until the switch on the card's heading line
+   brings the line back. The group's heading, which says where that switch
+   is, stays live. */
+function wireSourceGroup(appearance) {
+  const parts = [...appearance.querySelectorAll('.lang-extras-source > :not(.lang-extras-heading)')];
+  const paint = () => {
+    for (const el of parts) el.inert = !settings.subShowSource;
+  };
+  subscribe('subShowSource', paint);
+  paint();
 }
 
 /* The Appearance tab's rows are named by line only (音声認識 / 翻訳 1 / 翻訳 2),
