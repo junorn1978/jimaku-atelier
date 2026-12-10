@@ -61,26 +61,34 @@
 
     /* --- UI palette (dark) --- */
     --color-bg:            #1A1B20;
-    --color-surface-1:     #22242A;   /* header, control panel, dialogs */
-    --color-surface-2:     #2C2E35;   /* inputs, inset tracks */
-    --color-surface-3:     #373A42;   /* hover states, raised segments */
+    --color-surface-1:     #202228;   /* header, control panel, dialogs */
+    --color-surface-2:     #2B2E36;   /* inputs, inset tracks */
+    --color-surface-3:     #3B3F4C;   /* hover states, raised segments */
     /* Menus and panels that open over the card. A step lighter than it, as
        macOS draws anything raised in dark mode: same as the card, a menu over
-       it was told apart by a hairline alone. */
-    --color-surface-popover: #30323A;
+       it was told apart by a hairline alone. Kept clear of surface-2 too:
+       one step above it, a menu over a group card sank into it. */
+    --color-surface-popover: #343843;
     --color-border:        rgba(225, 232, 255, 0.10);   /* hairline */
     --color-border-strong: rgba(225, 232, 255, 0.20);
     --color-text:          #EEF0F4;
-    --color-text-dim:      #ADB1BC;
-    --color-text-faint:    #9DA1AC;
-    --color-accent:        #EC7D96;
-    --color-accent-hover:  #F599AE;
-    --color-accent-fill:       #BF4362;
-    --color-accent-fill-hover: #A33652;   /* hover darkens, so white text gets more contrast, not less */
+    /* Contrast, measured: text 13.9:1 on surface-1; dim 8.2:1; faint 5.3:1
+       on surface-1 and 4.5:1 on surface-2. dim and faint were 7.2 and 6.0,
+       two steps that read as one. */
+    --color-text-dim:      #B8BCC8;
+    --color-text-faint:    #9095A3;
+    /* The pink leans toward magenta (fill ~337°) and danger toward vermilion
+       (fill ~8°): at #BF4362 and #d70015 the two fills were 9° apart, and
+       start, stop and delete read as one red. White on accent-fill 5.2:1,
+       on danger-fill 5.4:1; the second window's purple stays ~65° away. */
+    --color-accent:        #EE7FA5;
+    --color-accent-hover:  #F6A0BF;
+    --color-accent-fill:       #B8436F;
+    --color-accent-fill-hover: #9C3760;   /* hover darkens, so white text gets more contrast, not less */
     --color-accent-soft:   color-mix(in oklab, var(--color-accent) 20%, transparent);
-    --color-danger:        #FF6B4A;
-    --color-danger-fill:       #d70015;
-    --color-danger-fill-hover: #c4281c;   /* hover darkens, like --color-accent-fill-hover */
+    --color-danger:        #FF7550;
+    --color-danger-fill:       #C8321A;
+    --color-danger-fill-hover: #AA2912;   /* hover darkens, like --color-accent-fill-hover */
     --color-danger-text:       color-mix(in oklab, var(--color-danger) 85%, white);
     --color-success:       #52C97E;
     --color-warning:       #F5D25B;
@@ -185,8 +193,9 @@
      is the whole of what makes a second theme cheap. The few literal colours
      that do not survive a light surface are overridden beside their rules
      (search for data-theme="light").
-     Contrast, measured: text 12.1:1 on surface-1; dim 5.7:1; faint 5.1:1 on
-     surface-1 and 4.6:1 on surface-2; white on accent-fill 5.9:1. */
+     Contrast, measured: text 12.1:1 on surface-1; dim 7.7:1; faint 5.1:1 on
+     surface-1 and 4.6:1 on surface-2; white on accent-fill 5.9:1. Status
+     dots: success 5.3:1, warning 3.4:1 on surface-1. */
   :root[data-theme="light"] {
     color-scheme: light;
 
@@ -199,7 +208,7 @@
     --color-border:        rgba(94, 62, 30, 0.14);
     --color-border-strong: rgba(94, 62, 30, 0.26);
     --color-text:          #3E2B1F;
-    --color-text-dim:      #6E5743;
+    --color-text-dim:      #5E4836;
     --color-text-faint:    #7A6350;
     --color-accent:        #8A5A2B;
     --color-accent-hover:  #9C6A36;
@@ -209,8 +218,11 @@
     --color-danger-fill:       #B42318;
     --color-danger-fill-hover: #9E1F15;
     --color-danger-text:       #A8291F;
-    --color-success:       #3A8F3F;
-    --color-warning:       #C98A00;
+    /* Darker than the dark theme's, which fell under 3:1 on cream (warning
+       2.7:1). Warning stays a golden yellow rather than going darker still,
+       where it would meet the caramel accent. */
+    --color-success:       #287330;
+    --color-warning:       #B07800;
 
     /* Fills flip from white-on-dark to brown-on-cream. The raised chip is the
        exception: it becomes an opaque cream that sits above the inset track,
@@ -661,6 +673,17 @@
 
       &:hover:not(:disabled) {
         background: var(--color-accent-fill-hover);
+      }
+
+      /* Neutral while disabled, not the accent at 0.45: faded over the dark
+         card the pink turned a dull wine red that read as an error. Inset
+         with a hairline so it does not pass for an enabled plain button,
+         which sits on --fill-1. */
+      &:disabled {
+        background: var(--fill-inset);
+        color: var(--color-text-faint);
+        box-shadow: inset 0 0 0 1px var(--color-border);
+        opacity: 1;
       }
     }
 
